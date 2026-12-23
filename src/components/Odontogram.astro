@@ -59,8 +59,8 @@ const zig = (up: boolean) => up ? '2,8 5,2 8,8 11,2 14,8' : '2,2 5,8 8,2 11,8 14
   .dis__oluk { position: absolute; left: 24%; width: 52%; height: 14px; overflow: visible; fill: none; stroke: #B9C5FF; stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
   .ust-cene .dis__oluk { bottom: 22px; } .alt-cene .dis__oluk { top: 22px; }
   .dis__oluk polyline { vector-effect: non-scaling-stroke; }
-  .dis--tedavi .dis__kron svg:not(.dis__oluk) { translate: 0 -14px; }
-  .alt-cene .dis--tedavi .dis__kron svg:not(.dis__oluk) { translate: 0 14px; }
+  .dis--tedavi .dis__kron :global(.ikon) { translate: 0 -14px; }
+  .alt-cene .dis--tedavi .dis__kron :global(.ikon) { translate: 0 14px; }
   .dis--tedavi .dis__kron { background: var(--c-kobalt-acik); }
   .dis--kontrol .dis__kron { background: var(--c-diseti); }
   .dis--kontrol .dis__oluk { stroke: var(--c-murekkep); }
