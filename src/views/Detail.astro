@@ -1,0 +1,231 @@
+---
+import { DICT, route, ROUTES, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import Img from '../components/Img.astro';
+import Field from '../components/Field.astro';
+import CtaBand from '../components/CtaBand.astro';
+import tarama from '../assets/tarama.png';
+import arkUst from '../assets/ark-ust.png';
+import { crumbLd, faqLd, procLd } from '../lib/ld';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const D = DICT[lang], d = D.detail, f = D.appt.form;
+const dates = [11, 12, 13, 14, 15, 16].map((n) => [`2027-01-${n}`, `${n} ${f.monthName} ${f.daysLong[(n + 3) % 7]}`]);
+const pins = [[39.6, 12], [54.5, 43], [61.4, 80]];
+---
+<Base lang={lang} page="detail" title={d.title} description={d.description} og="tarama" tab={null} active="treatments"
+  back={{ href: route(lang, 'home'), label: d.back }} bodyClass="sayfa--eylem"
+  jsonld={[procLd(lang, Astro.site!), faqLd(d.faq.items), crumbLd(Astro.site!, [[D.nav.home, ROUTES[lang].home], [d.crumbs[0], ROUTES[lang].detail], [d.crumbs[2], ROUTES[lang].detail]])]}>
+
+  <section class="dk" aria-labelledby="dk-baslik">
+    <div class="dk__gorsel">
+      <Img src={tarama} alt={d.alt} widths={[420, 780, 1100, 1500]} sizes="(min-width: 1024px) 700px, 100vw" eager />
+    </div>
+    <div class="kap izgara dk__ic">
+      <div class="dk__metin">
+        <nav aria-label={d.crumbLabel} class="kirinti kucuk">
+          <ol role="list"><li><a href={route(lang, 'home')}>{D.nav.home}</a></li>{d.crumbs.map((c, i) => <li aria-current={i === 2 ? 'page' : undefined}>{c}</li>)}</ol>
+        </nav>
+        <h1 id="dk-baslik"><span class="dk__mbaslik h2">{d.mobileTitle}</span><span class="dk__slogan h1 pre">{d.h1}</span></h1>
+        <p class="govde soluk dk__giris">{d.lead}</p>
+        <div class="dk__btn">
+          <Button href={route(lang, 'appt', '?tedavi=tarama')}>{D.nav.book}</Button>
+          <Button variant="ikincil" href="#randevu-karti">{d.price}</Button>
+        </div>
+        <dl class="dk__sayi">
+          {d.stats.map(([a, b]) => <div><dt class="kucuk soluk">{b}</dt><dd class="h2">{a}</dd></div>)}
+        </dl>
+        <dl class="dk__bilgi">
+          {d.facts.map(([i, a, b]) => <div><dt class="ara soluk"><Icon name={i} size={24} />{a}</dt><dd class="araB">{b}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="kap bolum karsi" aria-labelledby="karsi-baslik">
+    <div class="izgara">
+      <div class="karsi__tablo">
+        <h2 class="h2" id="karsi-baslik" data-belir>{d.compare.title}</h2>
+        <div class="tablo-kap" data-belir>
+          <table>
+            <caption class="gorunmez">{d.compare.caption}</caption>
+            <thead><tr>{d.compare.cols.map((c, i) => <th scope="col" class:list={['araB', i === 2 && 'vurgu']}>{i ? c : <span class="gorunmez">{c}</span>}</th>)}</tr></thead>
+            <tbody>{d.compare.rows.map((r) => <tr><th scope="row" class="araB">{r[0]}</th><td class="ara soluk">{r[1]}</td><td class="ara vurgu">{r[2]}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="yan" id="randevu-karti" aria-labelledby="yan-baslik">
+        <form class="yan__kart" action={route(lang, 'appt')} method="get">
+          <h2 class="h3" id="yan-baslik">{d.side.title}</h2>
+          <p class="ara soluk">{d.side.price}</p>
+          <input type="hidden" name="tedavi" value="tarama" />
+          <Field kind="select" name="tarih" id="yan-tarih" label={f.date} icon="takvim" value="2027-01-12" options={dates} />
+          <Field kind="text" name="ad" id="yan-ad" label={f.name} placeholder={f.namePh} autocomplete="name" />
+          <Field kind="tel" name="tel" id="yan-tel" label={f.phone} placeholder={f.phonePh} autocomplete="tel-national" inputmode="numeric" />
+          <Button type="submit" full>{d.side.submit}</Button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bulgu koyu" aria-labelledby="bulgu-baslik">
+    <div class="kap izgara bolum bulgu__ic">
+      <div class="bulgu__sol">
+        <h2 class="h2 pre" id="bulgu-baslik" data-belir>{d.findings.title}</h2>
+        <p class="govde" data-belir style="--sira:1">{d.findings.text}</p>
+        <Button variant="beyaz" href={route(lang, 'home', '#dis-karti')}>{d.findings.btn}</Button>
+      </div>
+      <div class="bulgular" data-belir>
+        <div class="bulgular__resim">
+          <Img src={arkUst} alt={d.findings.alt} widths={[400, 700, 942]} sizes="(min-width: 1024px) 500px, 100vw" />
+          {pins.map(([x, y], i) => <span class="bulgu__isaret" style={`--px:${(x - .5) / 63.13 * 100}%;--pxn:${((x - .5) / 63.13 * 100).toFixed(2)};--py:${y}%;--sira:${i}`} aria-hidden="true"><span class="bulgu__cizgi"></span><span class="bulgu__nokta">{i + 1}</span></span>)}
+        </div>
+        <ol role="list">
+          {d.findings.items.map(([a, b], i) => (
+            <li style={`--y:${pins[i][1]}%;--sira:${i}`}>
+              <h3 class="h3"><span class="bulgu__no" aria-hidden="true">{i + 1}</span>{a}</h3><p class="ara">{b}</p>
+            </li>))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="kap bolum sss" aria-labelledby="sss-baslik">
+    <div class="izgara">
+      <h2 class="h2" id="sss-baslik" data-belir>{d.faq.title}</h2>
+      <div class="sss__liste">
+        {d.faq.items.map(([q, a], i) => (
+          <details class="sss__oge" open={i === 0} name="sss" data-belir style={`--sira:${i}`}>
+            <summary><h3 class="h3">{q}</h3><Icon name="ok_asagi" size={26} /></summary>
+            <p class="govde soluk">{a}</p>
+          </details>))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+
+  <div class="eylem-cubuk" slot="sonra">
+    <p><span class="ara soluk">{d.priceLabel}</span><strong class="h2">{d.priceValue}</strong></p>
+    <Button href={route(lang, 'appt', '?tedavi=tarama')} full>{D.nav.book}</Button>
+  </div>
+</Base>
+
+<style>
+  .dk { position: relative; background: var(--c-mine); }
+  .dk__gorsel { background: var(--c-kobalt-acik); height: 340px; border-radius: 0 0 var(--r-32) var(--r-32); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+  .dk__gorsel :global(img) { height: 100%; width: auto; max-width: none; object-fit: contain; }
+  .dk__ic { padding-block: 24px 40px; }
+  .dk__metin { grid-column: 1 / -1; display: grid; gap: 16px; }
+  .kirinti ol { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 0; margin: 0; color: var(--c-gri-700); }
+  .kirinti li + li::before { content: '/'; margin-right: 10px; color: var(--c-gri-400); }
+  .kirinti a { display: inline-flex; min-height: 24px; }
+  .dk__slogan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dk__btn { display: none; gap: 16px; flex-wrap: wrap; }
+  .dk__sayi { display: none; gap: 48px; margin: 0; }
+  .dk__sayi div { display: flex; flex-direction: column-reverse; gap: 4px; }
+  .dk__sayi dd { color: var(--c-kobalt); }
+  .dk__bilgi { margin: 8px 0 0; }
+  .dk__bilgi div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--c-gri-200); }
+  .dk__bilgi dt { display: flex; align-items: center; gap: 12px; }
+  .dk__bilgi dt :global(svg) { color: var(--c-kobalt); }
+  .dk__bilgi dd { text-align: right; }
+  .kirinti { display: none; }
+  @media (min-width: 768px) {
+    .dk__gorsel { height: 420px; }
+    .kirinti, .dk__btn, .dk__sayi { display: flex; }
+    .dk__bilgi { display: none; }
+    .dk__mbaslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .dk__slogan { position: static; width: auto; height: auto; clip-path: none; display: block; }
+  }
+  @media (min-width: 1024px) {
+    .dk { height: 700px; }
+    .dk__gorsel { position: absolute; top: 0; right: 0; height: 700px; width: calc(100% - var(--kenar) - 6 * (100% - 2 * var(--kenar) + var(--oluk)) / 12); border-radius: 0 0 0 48px; justify-content: flex-start; }
+    .dk__gorsel :global(img) { height: 102%; margin-bottom: -1%; }
+    .dk__ic { padding-block: 48px 0; }
+    .dk__metin { grid-column: 1 / 6; gap: 0; }
+    .kirinti { margin-bottom: 28px; }
+    .dk__giris { margin-top: 24px; max-width: 500px; }
+    .dk__btn { margin-top: 36px; }
+    .dk__sayi { margin-top: 80px; gap: 0; }
+    .dk__sayi div:nth-child(1) { width: 156px; } .dk__sayi div:nth-child(2) { width: 130px; }
+  }
+
+  /* Karşılaştırma + yan kart */
+  .karsi .izgara { row-gap: 48px; align-items: start; }
+  .karsi__tablo, .yan { grid-column: 1 / -1; }
+  .tablo-kap { margin-top: 28px; overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 0; }
+  th, td { text-align: left; vertical-align: top; padding: 20px 16px 20px 0; border-top: 1px solid var(--c-gri-200); }
+  thead th { border-top: 0; padding-top: 18px; color: var(--c-gri-700); }
+  thead th.vurgu { color: var(--c-kobalt); }
+  .vurgu { background: var(--c-kobalt-acik); padding-left: 20px; }
+  thead .vurgu { border-radius: var(--r-20) var(--r-20) 0 0; }
+  tbody tr:last-child .vurgu { border-radius: 0 0 var(--r-20) var(--r-20); }
+  tbody th { width: 26%; }
+  .yan__kart { display: grid; gap: 16px; background: var(--c-beyaz); border-radius: var(--r-28); padding: 28px; box-shadow: var(--golge-kart); }
+  .yan__kart > p { margin-top: -10px; margin-bottom: 4px; }
+  @media (max-width: 767px) { th, td { padding-right: 10px; } .vurgu { padding-left: 12px; } tbody th { width: 28%; } table { font-size: 15px; } }
+  @media (min-width: 1024px) {
+    .karsi__tablo { grid-column: 1 / 8; }
+    .yan { grid-column: 9 / 13; position: sticky; top: calc(var(--ust-h) + 24px); }
+    th, td { padding-block: 22px; }
+  }
+
+  /* Taramada görülenler */
+  .bulgu { background: var(--c-kobalt); color: var(--c-beyaz); }
+  .bulgu__ic { row-gap: 40px; align-items: center; }
+  .bulgu__sol { grid-column: 1 / -1; display: grid; gap: 20px; justify-items: start; }
+  .bulgu__sol p { max-width: 360px; }
+  .bulgular { grid-column: 1 / -1; position: relative; }
+  .bulgular__resim { position: relative; max-width: 520px; margin-inline: auto; }
+  .bulgular__resim :global(img) { width: 100%; }
+  .bulgu__isaret { position: absolute; left: var(--px); top: var(--py); }
+  .bulgu__nokta { position: absolute; left: 0; top: 0; translate: -50% -50%; width: 30px; height: 30px; border-radius: 50%; background: var(--c-diseti); border: 3px solid var(--c-beyaz); color: var(--c-murekkep); display: grid; place-items: center; font: 700 14px/1 var(--f-metin); }
+  .bulgu__cizgi { display: none; }
+  .bulgular ol { margin: 28px 0 0; padding: 0; display: grid; gap: 20px; }
+  .bulgular li { display: grid; gap: 6px; }
+  .bulgular h3 { display: flex; align-items: center; gap: 12px; }
+  .bulgu__no { width: 32px; height: 32px; border-radius: 50%; background: var(--c-diseti); color: var(--c-murekkep); display: grid; place-items: center; font: 700 16px/1 var(--f-metin); flex: none; }
+  @media (min-width: 768px) { .bulgular ol { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) {
+    .bulgu__sol { grid-column: 1 / 5; }
+    .bulgular { grid-column: 5 / 13; aspect-ratio: 792 / 423; }
+    .bulgular__resim { position: absolute; left: .5%; top: 0; width: 63.13%; max-width: none; margin: 0; container-type: inline-size; }
+    .bulgu__nokta { width: 14px; height: 14px; font-size: 0; }
+    .bulgu__cizgi { display: block; position: absolute; left: 0; top: -1px; width: calc((104.9 - var(--pxn)) * 1cqw); height: 2px; background: var(--c-beyaz); transform-origin: left; }
+    .bulgular ol { display: block; margin: 0; }
+    .bulgular li { position: absolute; left: 68.7%; right: 0; top: var(--y); translate: 0 -16px; }
+    .bulgu__no { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .js .bulgular[data-belir] { opacity: 1; transform: none; }
+      .js .bulgular .bulgu__cizgi { transform: scaleX(0); transition: transform .8s var(--egri) calc(var(--sira) * .2s + .2s); }
+      .js .bulgular li, .js .bulgular .bulgu__nokta { opacity: 0; transition: opacity .5s calc(var(--sira) * .2s + .6s); }
+      .js .bulgular.gorundu .bulgu__cizgi { transform: none; }
+      .js .bulgular.gorundu li, .js .bulgular.gorundu .bulgu__nokta { opacity: 1; }
+    }
+  }
+
+  /* SSS */
+  .sss .izgara { row-gap: 28px; }
+  .sss h2, .sss__liste { grid-column: 1 / -1; }
+  .sss__oge { border-bottom: 1px solid var(--c-gri-200); }
+  .sss__oge[open] { background: var(--c-beyaz); border-radius: var(--r-20); border-bottom-color: transparent; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 16px 24px; cursor: pointer; list-style: none; border-radius: var(--r-20); }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; color: var(--c-kobalt); transition: transform var(--sure) var(--egri); }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  summary:hover h3 { color: var(--c-kobalt); }
+  .sss__oge p { padding: 0 24px 28px; max-width: 700px; }
+  @media (min-width: 1024px) { .sss h2 { grid-column: 1 / 5; } .sss__liste { grid-column: 5 / 13; } summary, .sss__oge p { padding-inline: 32px; } }
+  @media (prefers-reduced-motion: no-preference) { details[open] > p { animation: acil .35s var(--egri); } @keyframes acil { from { opacity: 0; transform: translateY(-6px); } } }
+
+  /* Mobil sabit eylem çubuğu */
+  .eylem-cubuk { display: none; }
+  @media (max-width: 767px) {
+    .eylem-cubuk { display: grid; gap: 14px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 18px 24px calc(18px + env(safe-area-inset-bottom)); background: var(--c-beyaz); border-radius: var(--r-24) var(--r-24) 0 0; box-shadow: 0 -6px 28px rgba(18,22,58,.10); }
+    .eylem-cubuk p { display: flex; justify-content: space-between; align-items: center; }
+  }
+</style>

@@ -1,0 +1,382 @@
+---
+import { DICT, route, ROUTES, TEL, TEL_GOR, EPOSTA, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import Img from '../components/Img.astro';
+import Field from '../components/Field.astro';
+import h1 from '../assets/hekim-1.png';
+import h2 from '../assets/hekim-2.png';
+import h3 from '../assets/hekim-3.png';
+import h4 from '../assets/hekim-4.png';
+import { clinicLd, crumbLd } from '../lib/ld';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const D = DICT[lang], a = D.appt, f = a.form;
+const pics = [h1, h2, h3, h4];
+const SLOTS = ['09.30', '10.15', '11.00', '12.30', '14.00', '14.45', '16.15', '17.00', '18.30'].map((t) => (lang === 'en' ? t.replace('.', ':') : t));
+const taken = (day: number, i: number) => (day * 7 + i * 3) % 5 === 4;
+const SEL = 12;
+const dayName = (n: number) => f.daysLong[(n + 3) % 7];
+const dateText = (n: number) => (lang === 'tr' ? `${n} ${f.monthName} ${dayName(n)}` : `${dayName(n)}, ${n} ${f.monthName}`);
+const open = (n: number) => n >= 4 && (n + 3) % 7 !== 6;
+const chips = [11, 12, 13, 14, 15, 16];
+const docs = [[f.any, ''], ...D.doctors.map(([n, b]) => [n, b])];
+const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 'tr', empty: a.summary.empty, errors: f.errors, treatments: D.treatments, docs: docs.map((x) => x[0]), fullSr: f.fullSr };
+---
+<Base lang={lang} page="appt" title={a.title} description={a.description} og="randevu" tab={2} active="contact"
+  back={{ href: route(lang, 'home'), label: D.detail.back, title: a.mobileTitle }} bodyClass="sayfa--eylem sayfa--randevu"
+  jsonld={[clinicLd(lang, Astro.site!), crumbLd(Astro.site!, [[D.nav.home, ROUTES[lang].home], [a.crumbs[1], ROUTES[lang].appt]])]}>
+
+  <div class="kap izgara rb">
+    <div class="rb__bas">
+      <nav aria-label={D.detail.crumbLabel} class="kirinti kucuk"><ol role="list"><li><a href={route(lang, 'home')}>{a.crumbs[0]}</a></li><li aria-current="page">{a.crumbs[1]}</li></ol></nav>
+      <h1 class="h1 rb__h1">{a.h1}</h1>
+      <p class="govde soluk">{a.lead}</p>
+    </div>
+
+    <form class="rf" id="randevu-form" novalidate aria-label={f.label} data-form>
+      <div class="rf__hata" role="alert" tabindex="-1" hidden data-hata-ozet>
+        <p class="araB"><Icon name="uyari" size={20} />{f.errors.summary}</p>
+        <ul data-hata-liste></ul>
+      </div>
+
+      <fieldset class="grup" data-alan="tedavi">
+        <legend class="h3">{f.treatment}</legend>
+        <div class="secenek secenek--3">
+          {(['tarama', 'agri', 'diger'] as const).map((k) => (
+            <label class="radyo"><input type="radio" name="tedavi" value={k} checked={k === 'tarama'} aria-describedby="tedavi-hata" /><span class="radyo__halka" aria-hidden="true"></span><span class="ara">{D.treatments[k]}</span></label>))}
+        </div>
+        <input type="hidden" name="tedavi_detay" value="" data-tedavi-detay />
+        <p class="alan__hata kucuk" id="tedavi-hata" hidden><Icon name="uyari" size={16} />{f.errors.treatment}</p>
+      </fieldset>
+
+      <fieldset class="grup">
+        <legend class="h3">{f.doctor}</legend>
+        <div class="secenek secenek--hekim">
+          {docs.map(([n, b], i) => (
+            <label class="hk">
+              <input type="radio" name="hekim" value={i} checked={i === 1} />
+              <span class:list={['hk__foto', i % 3 === 1 ? 'pembe' : 'mavi']} aria-hidden="true">{i ? <Img src={pics[i - 1]} alt="" widths={[112]} sizes="56px" /> : <Icon name="kisi" size={28} />}</span>
+              <span class="hk__metin"><span class="araB">{n}</span>{b && <span class="kucuk soluk">{b}</span>}</span>
+            </label>))}
+        </div>
+      </fieldset>
+
+      <div class="zaman">
+        <fieldset class="takvim" data-alan="tarih">
+          <legend class="h3">{f.date}</legend>
+          <div class="takvim__bas" aria-hidden="true"><span class="h3">{f.month}</span><span class="takvim__ok"><Icon name="geri" size={24} /><Icon name="ileri" size={24} /></span></div>
+          <p class="gorunmez">{f.month}</p>
+          <div class="takvim__izgara">
+            {f.days.map((g) => <span class="takvim__gun kucuk" aria-hidden="true">{g}</span>)}
+            {Array.from({ length: 3 }, () => <span aria-hidden="true"></span>)}
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => (
+              <label class:list={['gun', !open(n) && 'gun--kapali']}>
+                <input type="radio" name="tarih" value={`2027-01-${String(n).padStart(2, '0')}`} checked={n === SEL} disabled={!open(n)} aria-label={`${dateText(n)}${open(n) ? '' : ', ' + f.closed}`} aria-describedby="tarih-hata" />
+                <span aria-hidden="true">{n}</span>
+              </label>))}
+          </div>
+          <div class="cip" role="presentation">
+            <p class="h3 cip__ay" aria-hidden="true">{f.month}</p>
+            <div class="cip__liste">
+              {chips.map((n) => (
+                <label class="cip__oge"><input type="radio" name="tarih_m" value={`2027-01-${n}`} checked={n === SEL} aria-label={dateText(n)} /><span class="kucuk" aria-hidden="true">{f.days[(n + 3) % 7]}</span><span class="h3" aria-hidden="true">{n}</span></label>))}
+            </div>
+          </div>
+          <p class="alan__hata kucuk" id="tarih-hata" hidden><Icon name="uyari" size={16} />{f.errors.date}</p>
+        </fieldset>
+
+        <fieldset class="saatler" data-alan="saat">
+          <legend class="h3" data-gun-baslik>{dateText(SEL)}</legend>
+          <div class="saat__izgara">
+            {SLOTS.map((t, i) => (
+              <label class="saat"><input type="radio" name="saat" value={t} checked={i === 3} disabled={taken(SEL, i)} aria-describedby="saat-hata" data-saat={i} /><span>{t}<span class="gorunmez" data-dolu>{taken(SEL, i) ? `, ${f.fullSr}` : ''}</span></span></label>))}
+          </div>
+          <p class="kucuk soluk">{f.full}</p>
+          <p class="alan__hata kucuk" id="saat-hata" hidden><Icon name="uyari" size={16} />{f.errors.time}</p>
+        </fieldset>
+      </div>
+
+      <div class="kisisel">
+        <Field kind="text" name="ad" label={f.name} placeholder={f.namePh} autocomplete="name" required error={f.errors.name} />
+        <Field kind="tel" name="tel" label={f.phone} placeholder={f.phonePh} autocomplete="tel-national" inputmode="numeric" required error={f.errors.phone} />
+        <Field kind="textarea" name="not" label={f.note} placeholder={f.notePh} class="kisisel__not" />
+      </div>
+      <div class="onaylar">
+        <Field kind="checkbox" name="kvkk" label={f.kvkk} required error={f.errors.kvkk} />
+        <details class="kvkk" id="kvkk"><summary class="kucuk">{D.footer.kvkk}</summary><p class="kucuk soluk">{lang === 'tr' ? 'Adınız ve telefonunuz yalnızca randevunuzu oluşturmak ve hatırlatmak için kullanılır, üçüncü kişilerle paylaşılmaz. Bu bir öğrenci projesidir; form hiçbir veriyi sunucuya göndermez.' : 'Your name and phone number are used only to create and remind you of your booking and are never shared. This is a student project; the form sends no data to any server.'}</p></details>
+        <Field kind="checkbox" name="sms" label={f.sms} checked class="masa-sms" />
+        <Field kind="toggle" name="sms_m" label={f.smsShort} checked class="mobil-sms" />
+      </div>
+      <div class="rf__btn">
+        <Button type="submit">{f.submit}</Button>
+        <Button type="reset" variant="ikincil">{f.cancel}</Button>
+      </div>
+    </form>
+
+    <section class="basari" hidden tabindex="-1" aria-labelledby="basari-baslik" data-basari>
+      <span class="basari__ikon" aria-hidden="true"><Icon name="onay" size={40} /></span>
+      <h2 class="h2" id="basari-baslik">{f.success}</h2>
+      <p class="govde soluk" data-basari-ozet></p>
+      <p class="ara soluk">{f.successText}</p>
+      <Button type="button" variant="ikincil" data-yeniden>{f.again}</Button>
+    </section>
+
+    <div class="yan-kol">
+      <section class="ozet koyu" aria-labelledby="ozet-baslik">
+        <h2 class="h3" id="ozet-baslik">{a.summary.title}</h2>
+        <ul role="list" aria-live="polite" data-ozet>
+          <li><Icon name="tarama" size={24} /><span class="araB" data-o="tedavi">{D.treatments.tarama}</span></li>
+          <li><Icon name="kisi" size={24} /><span class="araB" data-o="hekim">{D.doctors[0][0]}</span></li>
+          <li><Icon name="takvim" size={24} /><span class="araB" data-o="tarih">{dateText(SEL)}</span></li>
+          <li><Icon name="saat" size={24} /><span class="araB" data-o="saat">{SLOTS[3]}</span></li>
+        </ul>
+        <p class="ozet__tutar"><span class="ara">{a.summary.amount}<span class="kucuk"> · {a.summary.note}</span></span><strong class="h3">{a.summary.fee}</strong></p>
+      </section>
+
+      <section class="iletisim" id="iletisim" aria-labelledby="ilet-baslik">
+        <div class="harita" role="img" aria-label={a.contact.mapLabel}>
+          <span class="yol yol--y1"></span><span class="yol yol--y2"></span><span class="yol yol--y3"></span>
+          <span class="yol yol--d1"></span><span class="yol yol--d2"></span><span class="yol yol--d3"></span>
+          <span class="park"></span><span class="bina"></span>
+          <span class="igne"><Icon name="dis" size={28} /></span>
+        </div>
+        <div class="iletisim__ic">
+          <h2 class="h3" id="ilet-baslik">{a.contact.title}</h2>
+          <address>
+            <ul role="list">
+              <li><Icon name="konum" size={24} /><span>{D.footer.address}</span></li>
+              <li><Icon name="telefon" size={24} /><a href={`tel:${TEL}`}>{TEL_GOR}</a></li>
+              <li><Icon name="posta" size={24} /><a href={`mailto:${EPOSTA}`}>{EPOSTA}</a></li>
+              <li><Icon name="saat" size={24} /><span>{D.footer.hours}</span></li>
+            </ul>
+          </address>
+          <Button variant="ikincil" href="https://www.openstreetmap.org/search?query=%C3%87i%C3%A7ek%20Sokak%20%C4%B0stanbul" full target="_blank" rel="noopener">{a.contact.directions}</Button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="eylem-cubuk" slot="sonra" data-cubuk>
+    <p class="araB"><span data-o="kisa">{lang === 'tr' ? `${SEL} Ocak Salı, ${SLOTS[3]}` : `Tue 12 Jan, ${SLOTS[3]}`}</span><span>{a.summary.fee}</span></p>
+    <Button type="submit" form="randevu-form" full>{f.submit}</Button>
+  </div>
+  <script is:inline type="application/json" id="rf-veri" set:html={JSON.stringify(i18n)} slot="sonra" />
+</Base>
+
+<style>
+  .rb { row-gap: 32px; padding-top: 28px; padding-bottom: var(--bolum); align-items: start; }
+  .rb__bas { grid-column: 1 / -1; display: grid; gap: 16px; }
+  .kirinti { display: none; }
+  .kirinti ol { display: flex; gap: 10px; padding: 0; margin: 0; color: var(--c-gri-700); }
+  .kirinti li + li::before { content: '/'; margin-right: 10px; color: var(--c-gri-400); }
+  .rb__h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); }
+  .rb__bas > p { display: none; }
+  .rf, .basari { grid-column: 1 / -1; }
+  .rf { display: grid; gap: 32px; }
+  .grup { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 16px; }
+  .secenek { display: grid; gap: 12px; }
+  .radyo, .hk { position: relative; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 18px; border: 2px solid var(--c-gri-200); border-radius: var(--r-12); background: var(--c-beyaz); cursor: pointer; transition: border-color var(--sure), background-color var(--sure); }
+  .radyo:hover, .hk:hover { border-color: var(--c-gri-400); }
+  .radyo input, .hk input, .gun input, .saat input, .cip__oge input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .radyo__halka { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c-gri-400); background: var(--c-beyaz); display: grid; place-items: center; flex: none; }
+  .radyo__halka::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c-kobalt); transform: scale(0); transition: transform var(--sure) var(--egri); }
+  .radyo:has(input:checked), .hk:has(input:checked) { border-color: var(--c-kobalt); background: var(--c-kobalt-acik); }
+  .radyo:has(input:checked) .radyo__halka { border-color: var(--c-kobalt); }
+  .radyo:has(input:checked) .radyo__halka::after { transform: none; }
+  .radyo:has(input:checked) .ara { font-weight: 600; }
+  .radyo:has(input:focus-visible), .hk:has(input:focus-visible), .gun:has(input:focus-visible), .saat:has(input:focus-visible), .cip__oge:has(input:focus-visible) { box-shadow: var(--odak); }
+  .grup:has([aria-invalid=true]) .radyo { border-color: var(--c-diseti); }
+  .hk { padding: 10px 14px; min-height: 78px; border-radius: var(--r-14); }
+  .hk__foto { width: 56px; height: 56px; border-radius: var(--r-16); overflow: hidden; display: grid; place-items: center; flex: none; background: var(--c-mine); color: var(--c-kobalt); }
+  .hk__foto.pembe { background: var(--c-diseti-acik); } .hk__foto.mavi { background: var(--c-kobalt-acik); }
+  .hk__foto :global(img) { width: 64px; max-width: none; margin-top: 14px; }
+  .hk__metin { display: grid; }
+
+  .zaman { display: grid; gap: 32px; }
+  .takvim { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .takvim legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .takvim__bas, .takvim__izgara { display: none; }
+  .cip__ay { margin-bottom: 12px; }
+  .cip__liste { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .cip__oge { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; height: 72px; border-radius: var(--r-14); background: var(--c-beyaz); color: var(--c-gri-700); cursor: pointer; transition: background-color var(--sure); }
+  .cip__oge .h3 { color: var(--c-murekkep); }
+  .cip__oge:has(input:checked) { background: var(--c-kobalt); color: var(--c-beyaz); }
+  .cip__oge:has(input:checked) .h3 { color: var(--c-beyaz); }
+  .saatler { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .saat__izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .saat { position: relative; display: grid; place-items: center; height: 48px; border: 2px solid var(--c-gri-200); border-radius: var(--r-12); background: var(--c-beyaz); font-weight: 600; cursor: pointer; transition: background-color var(--sure), border-color var(--sure), color var(--sure); }
+  .saat:hover { border-color: var(--c-kobalt); }
+  .saat:has(input:checked) { background: var(--c-kobalt); border-color: var(--c-kobalt); color: var(--c-beyaz); }
+  .saat:has(input:disabled) { background: var(--c-mine); border-color: var(--c-mine); color: var(--c-gri-700); font-weight: 400; cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--c-gri-400); }
+  .saat:has(input:disabled) input { cursor: not-allowed; }
+
+  .kisisel { display: grid; gap: 20px; padding-top: 32px; border-top: 1px solid var(--c-gri-200); }
+  .onaylar { display: grid; gap: 4px; margin-top: -12px; }
+  .kvkk { margin: -6px 0 4px 36px; }
+  .kvkk summary { display: inline-flex; min-height: var(--dokunma); align-items: center; color: var(--c-kobalt); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .kvkk p { max-width: 560px; }
+  .masa-sms { display: none; }
+  .rf__btn { display: none; gap: 16px; }
+  .rf__hata { background: #FFF1EF; border: 2px solid var(--c-diseti); border-radius: var(--r-16); padding: 16px 20px; color: var(--c-murekkep); }
+  .rf__hata p { display: flex; gap: 8px; align-items: center; color: #B3261E; }
+  .rf__hata ul { margin: 8px 0 0; padding-left: 28px; }
+  .rf__hata a { color: var(--c-murekkep); font-weight: 600; }
+
+  .basari { background: var(--c-beyaz); border-radius: var(--r-28); padding: 48px 32px; display: grid; gap: 16px; justify-items: start; }
+  .basari__ikon { width: 72px; height: 72px; border-radius: 50%; background: var(--c-kobalt); color: var(--c-beyaz); display: grid; place-items: center; }
+  @media (prefers-reduced-motion: no-preference) { .basari:not([hidden]) .basari__ikon { animation: pop .6s var(--egri); } @keyframes pop { from { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.12); } } }
+
+  .yan-kol { grid-column: 1 / -1; display: grid; gap: 24px; }
+  .ozet { display: none; }
+  .iletisim { background: var(--c-beyaz); border-radius: var(--r-28); overflow: hidden; }
+  .harita { position: relative; height: 260px; background: var(--c-kobalt-acik); overflow: hidden; }
+  .yol { position: absolute; background: var(--c-beyaz); }
+  .yol--y1 { left: 0; right: 0; top: 18%; height: 26px; } .yol--y2 { left: 0; right: 0; top: 57%; height: 18px; } .yol--y3 { left: 0; right: 0; top: 84%; height: 12px; }
+  .yol--d1 { top: 0; bottom: 0; left: 18%; width: 16px; } .yol--d2 { top: 0; bottom: 0; left: 55%; width: 28px; } .yol--d3 { top: 0; bottom: 0; left: 84%; width: 12px; }
+  .park { position: absolute; left: 25%; top: 30%; width: 26%; height: 24%; border-radius: 14px; background: var(--c-yesil-acik); }
+  .bina { position: absolute; left: 65%; top: 30%; width: 15%; height: 23%; border-radius: 10px; background: var(--c-gri-200); }
+  .igne { position: absolute; left: 51%; top: 39%; width: 56px; height: 56px; border-radius: 28px 28px 28px 6px; background: var(--c-kobalt); color: var(--c-beyaz); display: grid; place-items: center; box-shadow: 0 10px 20px rgba(35,64,232,.35); }
+  @media (prefers-reduced-motion: no-preference) { .igne { animation: zipla 2.4s var(--egri) infinite; } @keyframes zipla { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-10px); } } }
+  .iletisim__ic { padding: 28px; display: grid; gap: 20px; }
+  .iletisim ul { padding: 0; margin: 0; display: grid; gap: 8px; }
+  .iletisim li { display: flex; align-items: center; gap: 14px; min-height: 38px; font-size: var(--fs-ara); overflow-wrap: anywhere; }
+  .iletisim li :global(svg) { color: var(--c-kobalt); flex: none; }
+  .iletisim address { font-style: normal; }
+  .iletisim a { text-decoration: none; } .iletisim a:hover { color: var(--c-kobalt); text-decoration: underline; }
+
+  .eylem-cubuk { display: none; }
+  @media (max-width: 767px) {
+    :global(.sayfa--randevu .sekme) { display: none; }
+    .rb { padding-top: 8px; }
+    .eylem-cubuk { display: grid; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 18px 24px calc(18px + env(safe-area-inset-bottom)); background: var(--c-beyaz); border-radius: var(--r-24) var(--r-24) 0 0; box-shadow: 0 -6px 28px rgba(18,22,58,.10); }
+    .eylem-cubuk p { display: flex; justify-content: space-between; }
+  }
+  @media (min-width: 768px) {
+    .kirinti { display: block; }
+    .rb__h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); }
+    .rb__bas > p { display: block; }
+    .rf, .basari { background: var(--c-beyaz); border-radius: var(--r-28); padding: 40px; }
+    .secenek--3 { grid-template-columns: repeat(3, 1fr); }
+    .secenek--hekim { grid-template-columns: repeat(2, 1fr); }
+    .masa-sms { display: grid; } .mobil-sms { display: none; }
+    .rf__btn { display: flex; flex-wrap: wrap; }
+    .kisisel { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    .kisisel__not { grid-column: 1 / -1; }
+    .ozet { display: block; }
+    .yan-kol { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .rb { padding-top: 48px; row-gap: 40px; }
+    .rb__bas { gap: 20px; }
+    .rf, .basari { grid-column: 1 / 9; }
+    .secenek--hekim { grid-template-columns: repeat(3, 1fr); }
+    .zaman { grid-template-columns: 380px 1fr; gap: 50px; }
+    .takvim__bas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .takvim__ok { display: flex; gap: 20px; color: var(--c-gri-400); }
+    .takvim__ok :global(svg:last-child) { color: var(--c-kobalt); }
+    .takvim__izgara { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; justify-items: center; }
+    .takvim__gun { font-weight: 600; color: var(--c-gri-700); padding: 8px 0; }
+    .cip { display: none; }
+    .gun { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r-12); cursor: pointer; font-size: var(--fs-ara); transition: background-color var(--sure); }
+    .gun:hover { background: var(--c-kobalt-acik); }
+    .gun:has(input:checked) { background: var(--c-kobalt); color: var(--c-beyaz); font-weight: 600; }
+    .gun--kapali { color: var(--c-gri-700); opacity: .55; cursor: not-allowed; }
+    .gun--kapali:hover { background: none; }
+    .gun--kapali input { cursor: not-allowed; }
+    .saatler legend { margin-bottom: 16px; }
+    .saat__izgara { grid-template-columns: repeat(3, 90px); gap: 12px 9px; }
+    .yan-kol { grid-column: 9 / 13; grid-template-columns: 1fr; position: sticky; top: calc(var(--ust-h) + 24px); }
+    .harita { height: 300px; }
+  }
+  .ozet { background: var(--c-kobalt); color: var(--c-beyaz); border-radius: var(--r-28); padding: 32px; }
+  .ozet ul { padding: 0; margin: 24px 0 0; display: grid; gap: 16px; }
+  .ozet li { display: flex; align-items: center; gap: 14px; }
+  .ozet__tutar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.35); }
+  .ozet__tutar .kucuk { opacity: .85; }
+  @media (prefers-reduced-motion: no-preference) { .ozet [data-o].yeni { animation: vurgu .5s var(--egri); } @keyframes vurgu { from { opacity: .2; transform: translateX(-6px); } } }
+</style>
+
+<script>
+  const V = JSON.parse(document.getElementById('rf-veri')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const basari = document.querySelector<HTMLElement>('[data-basari]')!;
+  const ozetHata = document.querySelector<HTMLElement>('[data-hata-ozet]')!;
+  const $ = <T extends Element = HTMLInputElement>(s: string) => form.querySelector<T>(s)!;
+  const $$ = (s: string) => [...form.querySelectorAll<HTMLInputElement>(s)];
+  const tel = $('#f-tel'), ad = $('#f-ad'), kvkk = $('#f-kvkk');
+  const smsA = $('#f-sms'), smsB = $('#f-sms_m');
+  const val = (n: string) => (form.querySelector<HTMLInputElement>(`[name="${n}"]:checked`)?.value ?? '');
+  const day = () => +val('tarih').slice(-2);
+  const dateText = (n: number) => { const g = V.days[(n + 3) % 7]; return V.tr ? `${n} ${V.month} ${g}` : `${g}, ${n} ${V.month}`; };
+  const set = (k: string, t: string) => document.querySelectorAll<HTMLElement>(`[data-o="${k}"]`).forEach((e) => { if (e.textContent !== t) { e.textContent = t; e.classList.remove('yeni'); void e.offsetWidth; e.classList.add('yeni'); } });
+
+  // URL'den gelen seçimler (hızlı randevu, kartlar, hekim bağlantıları)
+  const q = new URLSearchParams(location.search);
+  const tq = q.get('tedavi');
+  if (tq) { const r = form.querySelector<HTMLInputElement>(`[name=tedavi][value="${tq}"]`); if (r) r.checked = true; else if (V.treatments[tq]) { $('[value=diger]').checked = true; $('[data-tedavi-detay]').value = tq; } }
+  const hq = q.get('hekim'); if (hq) { const r = form.querySelector<HTMLInputElement>(`[name=hekim][value="${hq}"]`); if (r) r.checked = true; }
+  const dq = q.get('tarih'); if (dq) { const r = form.querySelector<HTMLInputElement>(`[name=tarih][value="${dq}"]:not(:disabled)`); if (r) r.checked = true; }
+  if (q.get('ad')) ad.value = q.get('ad')!;
+  if (q.get('tel')) tel.value = q.get('tel')!;
+
+  // Gün değişince dolu saatleri güncelle
+  const slots = () => {
+    const n = day(); if (!n) return;
+    document.querySelector('[data-gun-baslik]')!.textContent = dateText(n);
+    $$('[data-saat]').forEach((s) => { const i = +s.dataset.saat!; const full = (n * 7 + i * 3) % 5 === 4; s.disabled = full; if (full) s.checked = false; s.parentElement!.querySelector('[data-dolu]')!.textContent = full ? `, ${V.fullSr}` : ''; });
+  };
+  const sync = (from: string, to: string) => { const v = val(from); const t = form.querySelector<HTMLInputElement>(`[name=${to}][value="${v}"]`); $$(`[name=${to}]`).forEach((x) => (x.checked = false)); if (t) t.checked = true; };
+  sync('tarih', 'tarih_m');
+
+  const ozet = () => {
+    const t = val('tedavi'); const det = $('[data-tedavi-detay]').value;
+    set('tedavi', t ? (t === 'diger' && det ? V.treatments[det] : V.treatments[t]) : V.empty);
+    set('hekim', V.docs[+val('hekim')] ?? V.empty);
+    const n = day(); set('tarih', n ? dateText(n) : V.empty);
+    const s = val('saat'); set('saat', s || V.empty);
+    set('kisa', n ? `${dateText(n)}${s ? ', ' + s : ''}` : V.empty);
+  };
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'tarih') { sync('tarih', 'tarih_m'); slots(); }
+    if (t.name === 'tarih_m') { sync('tarih_m', 'tarih'); slots(); }
+    if (t.name === 'tedavi' && t.value !== 'diger') $('[data-tedavi-detay]').value = '';
+    if (t === smsA) smsB.checked = smsA.checked; if (t === smsB) smsA.checked = smsB.checked;
+    ozet(); if (form.dataset.denendi) check();
+  });
+  slots(); ozet();
+
+  // Telefon: 5xx xxx xx xx biçimi
+  tel.addEventListener('input', () => { const d = tel.value.replace(/\D/g, '').replace(/^0/, '').slice(0, 10); tel.value = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8, 10)].filter(Boolean).join(' '); });
+  [ad, tel].forEach((i) => i.addEventListener('blur', () => form.dataset.denendi && check()));
+
+  const mark = (key: string, el: HTMLElement[], bad: boolean, errId: string) => { el.forEach((x) => x.setAttribute('aria-invalid', String(bad))); const p = document.getElementById(errId); if (p) p.hidden = !bad; return bad ? [{ key, id: el[0].id || errId, msg: V.errors[key] }] : []; };
+  const check = () => {
+    const errs = [
+      ...mark('treatment', $$('[name=tedavi]'), !val('tedavi'), 'tedavi-hata'),
+      ...mark('date', $$('[name=tarih]'), !val('tarih'), 'tarih-hata'),
+      ...mark('time', $$('[name=saat]'), !val('saat'), 'saat-hata'),
+      ...mark('name', [ad], ad.value.trim().split(/\s+/).filter((w) => w.length > 1).length < 2, 'f-ad-hata'),
+      ...mark('phone', [tel], !/^5\d{9}$/.test(tel.value.replace(/\D/g, '')), 'f-tel-hata'),
+      ...mark('kvkk', [kvkk], !kvkk.checked, 'f-kvkk-hata'),
+    ];
+    const ul = ozetHata.querySelector('ul')!;
+    ul.innerHTML = '';
+    errs.forEach((e) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#'; a.textContent = e.msg; a.addEventListener('click', (ev) => { ev.preventDefault(); const t = form.querySelector<HTMLElement>(`[name="${({ treatment: 'tedavi', date: 'tarih', time: 'saat', name: 'ad', phone: 'tel', kvkk: 'kvkk' } as any)[e.key]}"]:not(:disabled)`); t?.focus(); t?.scrollIntoView({ block: 'center' }); }); li.append(a); ul.append(li); });
+    ozetHata.hidden = !errs.length;
+    return errs;
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); form.dataset.denendi = '1';
+    if (check().length) { ozetHata.focus(); ozetHata.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    const o = [...document.querySelectorAll('.ozet [data-o]')].map((x) => x.textContent).join(' · ');
+    basari.querySelector('[data-basari-ozet]')!.textContent = `${ad.value.trim()} · ${o}`;
+    form.hidden = true; basari.hidden = false; document.querySelector<HTMLElement>('[data-cubuk]')!.style.display = 'none';
+    basari.focus(); basari.scrollIntoView({ block: 'center' });
+  });
+  form.addEventListener('reset', () => setTimeout(() => { delete form.dataset.denendi; form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); form.querySelectorAll<HTMLElement>('.alan__hata').forEach((p) => (p.hidden = true)); ozetHata.hidden = true; sync('tarih', 'tarih_m'); slots(); ozet(); }));
+  basari.querySelector('[data-yeniden]')!.addEventListener('click', () => { form.reset(); basari.hidden = true; form.hidden = false; document.querySelector<HTMLElement>('[data-cubuk]')!.style.display = ''; ad.focus(); });
+</script>

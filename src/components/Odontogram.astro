@@ -44,7 +44,7 @@ const zig = (up: boolean) => up ? '2,8 5,2 8,8 11,2 14,8' : '2,2 5,8 8,2 11,8 14
       <Button href={route(lang, 'appt', '?tedavi=tarama')}>{DICT[lang].nav.book}</Button>
     </div>
   </div>
-  <script type="application/json" data-notlar set:html={JSON.stringify({ notes: c.notes, tr: lang === 'tr' })} />
+  <script is:inline type="application/json" data-notlar set:html={JSON.stringify({ notes: c.notes, tr: lang === 'tr' })} />
 </div>
 <style>
   .odonto__kaydir { overflow-x: auto; margin-inline: calc(-1 * var(--kenar)); padding: 4px var(--kenar) 12px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; }

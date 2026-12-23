@@ -1,0 +1,45 @@
+---
+import { DICT, route, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = DICT[lang].notFound;
+const TW = [9, 10, 10.5, 7, 7, 7.7, 6.5, 8.5];
+const row = [...TW, ...[...TW].reverse()];
+---
+<Base lang={lang} page="notFound" title={n.title} description={n.description} og="anasayfa" tab={null} noindex bodyClass="sayfa--beyaz-ust">
+  {lang === 'tr' && <script is:inline>(function(){var b=document.querySelector('link[rel=icon]').getAttribute('href').replace(/favicon\.svg$/,'');if(location.pathname.indexOf(b+'en/')===0&&location.pathname!==b+'en/404/')location.replace(b+'en/404/');})()</script>}
+  <section class="kap yok" aria-labelledby="yok-baslik">
+    <p class="yok__kod" aria-hidden="true">
+      <span>4</span>
+      <svg viewBox="0 0 24 24" class="yok__dis"><path d="M12 5.1C10.5 4 9.2 3.5 7.8 3.5 5.2 3.5 3.7 5.6 3.7 8.2c0 2 .8 3.2 1.3 4.9.5 1.9.6 4.6 1.2 6.3.3.9 1 1.3 1.6 1.1 1.5-.5 1.2-5.9 4.2-5.9s2.7 5.4 4.2 5.9c.6.2 1.3-.2 1.6-1.1.6-1.7.7-4.4 1.2-6.3.5-1.7 1.3-2.9 1.3-4.9 0-2.6-1.5-4.7-4.1-4.7-1.4 0-2.7.5-4.2 1.6z" /></svg>
+      <span>4</span>
+    </p>
+    <h1 class="h1" id="yok-baslik">{n.h1}</h1>
+    <p class="govde soluk yok__metin">{n.text}</p>
+    <ul class="yok__sira" role="img" aria-label={n.alt}>
+      {row.map((w, i) => <li style={`--w:${w}`} class:list={i === 9 && 'eksik'}></li>)}
+    </ul>
+    <div class="yok__btn">
+      <Button href={route(lang, 'home')}>{n.home}</Button>
+      <Button variant="ikincil" href={route(lang, 'appt')}>{n.book}</Button>
+    </div>
+  </section>
+</Base>
+<style>
+  .yok { padding-block: 48px var(--bolum); display: grid; justify-items: center; text-align: center; gap: 20px; }
+  .yok__kod { display: flex; align-items: center; gap: 8px; font: 700 clamp(120px, 26vw, 260px)/1 var(--f-baslik); color: var(--c-kobalt); letter-spacing: -.04em; }
+  .yok__dis { width: .82em; height: .82em; fill: var(--c-diseti); }
+  .yok__metin { max-width: 560px; }
+  .yok__sira { display: flex; gap: 6px; width: min(100%, 720px); padding: 0; margin: 20px 0 12px; list-style: none; }
+  .yok__sira li { flex: var(--w) 1 0; height: 64px; border-radius: 10px 10px 20px 20px; background: var(--c-beyaz); border: 2px solid var(--c-gri-200); }
+  .yok__sira li.eksik { background: transparent; border: 2px dashed var(--c-diseti); }
+  .yok__btn { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .yok__dis { animation: sall 2.8s ease-in-out infinite; transform-origin: 50% 90%; }
+    @keyframes sall { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-10deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+    .eksik { animation: yanip 1.6s ease-in-out infinite; } @keyframes yanip { 50% { opacity: .35; } }
+  }
+  @media (max-width: 767px) { .yok { padding-top: 24px; } .yok__sira li { height: 40px; } }
+</style>
