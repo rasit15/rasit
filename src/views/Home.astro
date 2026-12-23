@@ -82,9 +82,9 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
       <h2 class="h2" id="ted-baslik" data-belir>{h.why.title}</h2>
       <a class="bag" href={route(lang, 'detail')}><span>{h.why.all}</span><Icon name="ok_sag" size={20} /></a>
     </div>
-    <ul role="list" class="bento">
+    <div class="bento">
       {h.cards.map((c, i) => (
-        <li class:list={['kart', `kart--${c.key}`]} data-belir style={`--sira:${i}`}>
+        <article class:list={['kart', `kart--${c.key}`]} data-belir style={`--sira:${i}`}>
           {c.link && <a class="bag kart__bag" href={route(lang, 'appt', `?tedavi=${c.key}`)}><span>{c.link}</span><Icon name="ok_sag" size={20} /></a>}
           {cardImg[c.key] && <Img src={cardImg[c.key]} alt="" widths={c.key === 'plak' ? [420, 840] : [180, 360]} sizes={c.key === 'plak' ? '(min-width: 1024px) 400px, 70vw' : '(min-width: 1024px) 160px, 120px'} class="kart__gorsel" />}
           {!c.link && <Icon name={c.key} size={52} class="kart__ikon" />}
@@ -92,8 +92,8 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
             <h3 class="h3">{c.link ? c.title : <a class="kart__ana-bag" href={route(lang, 'appt', `?tedavi=${c.key}`)}>{c.title}</a>}</h3>
             <p class="ara pre">{c.text}</p>
           </div>
-        </li>))}
-    </ul>
+        </article>))}
+    </div>
   </section>
 
   <section class="dis-karti koyu" id="dis-karti" aria-labelledby="kart-baslik">
@@ -126,16 +126,16 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
       <h2 class="h2" id="hekim-baslik" data-belir>{h.team.title}</h2>
       <a class="bag" href={route(lang, 'appt')}><span>{h.team.all}</span><Icon name="ok_sag" size={20} /></a>
     </div>
-    <ul role="list" class="hekim-liste">
+    <div class="hekim-liste">
       {d.doctors.map(([n, b], i) => (
-        <li class="hekim" data-belir style={`--sira:${i}`}>
+        <article class="hekim" data-belir style={`--sira:${i}`}>
           <div class:list={['hekim__portre', `hekim__portre--${portraits[i][1]}`]}>
             <Img src={portraits[i][0]} alt={`${n}, ${h.team.alt}`} widths={[300, 560]} sizes="(min-width: 1024px) 282px, (min-width: 768px) 340px, 45vw" />
           </div>
           <h3 class="h3"><a href={route(lang, 'appt', `?hekim=${i + 1}`)}>{n}</a></h3>
           <p class="ara soluk">{b}</p>
-        </li>))}
-    </ul>
+        </article>))}
+    </div>
   </section>
 
   <CtaBand lang={lang} />
