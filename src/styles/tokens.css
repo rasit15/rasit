@@ -1,0 +1,57 @@
+/* Stil rehberinin (stil_rehberi.psd) tek kaynağı. Tüm renk, font, boşluk ve köşe değerleri buradan okunur. */
+:root {
+  /* Renk: ana, ikincil, nötr */
+  --c-kobalt: #2340E8;
+  --c-kobalt-koyu: #1A2FB8;   /* hover */
+  --c-kobalt-acik: #DDE4FF;
+  --c-diseti: #FF8F86;
+  --c-diseti-acik: #FFDCD7;
+  --c-murekkep: #12163A;
+  --c-gri-700: #4B5070;
+  --c-gri-400: #8A90AA;
+  --c-gri-200: #DADDE8;
+  --c-mine: #F5F6F2;
+  --c-beyaz: #FFFFFF;
+  --c-yesil-acik: #CBE3D3;
+
+  /* Font aileleri */
+  --f-baslik: 'Gabarito Variable', 'Gabarito', system-ui, sans-serif;
+  --f-metin: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
+
+  /* Tipografi: mobil (390 px) → masaüstü (1440 px), iki uçta stil rehberindeki değerler birebir */
+  --fs-h1: clamp(2.375rem, 1.5458rem + 3.2381vw, 4.5rem);      /* 38 → 72 px */
+  --lh-h1: clamp(2.625rem, 1.7202rem + 3.5238vw, 4.75rem);    /* 42 → 76 px */
+  --fs-h2: clamp(1.75rem, 1.3786rem + 1.5238vw, 2.75rem);     /* 28 → 44 px */
+  --lh-h2: clamp(2.0625rem, 1.6131rem + 1.619vw, 3.125rem);   /* 33 → 50 px */
+  --fs-h3: clamp(1.25rem, 1.111rem + .5714vw, 1.625rem);      /* 20 → 26 px */
+  --lh-h3: clamp(1.5625rem, 1.4006rem + .6667vw, 2rem);       /* 25 → 32 px */
+  --fs-govde: clamp(1rem, .9536rem + .1905vw, 1.125rem);      /* 16 → 18 px */
+  --lh-govde: clamp(1.5rem, 1.4071rem + .381vw, 1.75rem);     /* 24 → 28 px */
+  --fs-ara: 1rem;      --lh-ara: 1.5rem;                      /* 16 / 24 px */
+  --fs-kucuk: .875rem; --lh-kucuk: 1.25rem;                   /* 14 / 20 px */
+  --fw-regular: 400; --fw-semibold: 600; --fw-bold: 700;
+
+  /* Boşluk ölçeği */
+  --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 36px; --s-5: 64px; --s-6: 100px;
+  --bolum: clamp(64px, 48px + 5vw, 100px);
+
+  /* Köşe yarıçapı */
+  --r-12: 12px; --r-14: 14px; --r-16: 16px; --r-20: 20px; --r-24: 24px; --r-28: 28px; --r-32: 32px;
+
+  /* Izgara: 1440 px'te 12 kolon × 78 px, oluk 24 px, kenar 120 px */
+  --kap: 1200px;
+  --oluk: 24px;
+  --kenar: max(24px, calc((100% - var(--kap)) / 2));
+
+  /* Bileşen ölçüleri */
+  --btn-h: 52px;
+  --dokunma: 44px;
+  --ust-h: 88px;
+  --golge-kart: 0 14px 40px rgba(18, 22, 58, .12);
+  --golge-etiket: 0 10px 28px rgba(18, 22, 58, .14);
+  --odak: 0 0 0 3px var(--c-beyaz), 0 0 0 6px var(--c-kobalt);
+  --sure: .28s;
+  --egri: cubic-bezier(.2, .7, .2, 1);
+}
+@media (max-width: 1023px) { :root { --ust-h: 72px; } }
+@media (prefers-reduced-motion: reduce) { :root { --sure: 0s; } }
