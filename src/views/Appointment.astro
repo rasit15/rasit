@@ -218,7 +218,7 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
   .kvkk { margin: -6px 0 4px 36px; }
   .kvkk summary { display: inline-flex; min-height: var(--dokunma); align-items: center; color: var(--c-kobalt); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .kvkk p { max-width: 560px; }
-  .masa-sms { display: none; }
+  :global(.masa-sms) { display: none; }
   .rf__btn { display: none; gap: 16px; }
   .rf__hata { background: #FFF1EF; border: 2px solid var(--c-diseti); border-radius: var(--r-16); padding: 16px 20px; color: var(--c-murekkep); }
   .rf__hata p { display: flex; gap: 8px; align-items: center; color: #B3261E; }
@@ -261,10 +261,10 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
     .rf, .basari { background: var(--c-beyaz); border-radius: var(--r-28); padding: 40px; }
     .secenek--3 { grid-template-columns: repeat(3, 1fr); }
     .secenek--hekim { grid-template-columns: repeat(2, 1fr); }
-    .masa-sms { display: grid; } .mobil-sms { display: none; }
+    :global(.masa-sms) { display: grid; } :global(.mobil-sms) { display: none; }
     .rf__btn { display: flex; flex-wrap: wrap; }
     .kisisel { grid-template-columns: 1fr 1fr; column-gap: 24px; }
-    .kisisel__not { grid-column: 1 / -1; }
+    :global(.kisisel__not) { grid-column: 1 / -1; }
     .ozet { display: block; }
     .yan-kol { grid-template-columns: 1fr 1fr; }
   }

@@ -195,7 +195,7 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
     .slayt__gorsel { grid-column: 6 / 13; margin: 4px calc(-1 * min(80px, var(--kenar))) 0 -48px; align-self: start; min-height: 560px; place-items: start center; }
     .g-implant :global(img) { height: 640px; margin-top: -40px; margin-left: 140px; }
     .g-plak :global(img) { width: 92%; margin-top: 90px; }
-    .kahraman__eylem { position: absolute; left: var(--kenar); top: 448px; width: 560px; margin: 0; gap: 52px; }
+    .kahraman__eylem { position: absolute; left: var(--kenar); top: 360px; width: 560px; margin: 0; gap: 52px; }
     .etiket__cizgi { top: -92px; height: 86px; }
     .etiket__kart { left: -150px; top: -168px; gap: 16px; padding: 12px 22px 12px 12px; border-radius: var(--r-16); }
     .etiket__kart .kucuk { display: block; }
@@ -228,7 +228,9 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
   .kart--implant :global(.kart__gorsel) { position: absolute; top: 34px; right: 40px; height: 290px; width: auto; transition: transform .5s var(--egri); }
   .kart--plak { background: var(--c-kobalt); color: var(--c-beyaz); }
   .kart--plak .kart__bag { color: var(--c-beyaz); }
-  .kart--plak :global(.kart__gorsel) { position: absolute; top: 60px; right: -40px; width: 280px; transition: transform .5s var(--egri); }
+  .kart--plak { min-height: 380px; }
+  .kart--plak :global(.kart__gorsel) { position: absolute; top: 64px; right: -36px; width: 250px; transition: transform .5s var(--egri); }
+  .kart--kanal, .kart--beyazlatma { min-height: 220px; }
   .kart--plak .kart__metin { max-width: 62%; }
   .kart:hover :global(.kart__gorsel) { transform: translateY(-6px) rotate(-2deg); }
   @media (min-width: 768px) {
@@ -240,6 +242,7 @@ const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n}
   }
   @media (min-width: 1024px) {
     .bento { grid-template-columns: 486fr 333fr 333fr; grid-template-rows: 278px 278px; }
+    .kart--plak, .kart--kanal, .kart--beyazlatma { min-height: 0; }
     .kart { padding: 32px 36px 36px; }
     .kart--implant { grid-column: 1; grid-row: 1 / 3; }
     .kart--implant :global(.kart__gorsel) { height: 430px; top: 34px; right: 70px; }
