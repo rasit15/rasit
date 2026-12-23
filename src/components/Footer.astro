@@ -1,0 +1,57 @@
+---
+import { DICT, route, TEL, TEL_GOR, EPOSTA, type Lang, type PageKey } from '../i18n';
+import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
+interface Props { lang: Lang; page: PageKey }
+const { lang, page } = Astro.props;
+const d = DICT[lang];
+const href = (k: string) => k === 'detail' || k === 'tarama' ? route(lang, 'detail') : k.startsWith('#') ? route(lang, 'home', k) : route(lang, 'appt', `?tedavi=${k}`);
+---
+<footer class="alt koyu">
+  <div class="kap izgara alt__ust">
+    <div class="alt__marka">
+      <Logo tone="beyaz" href={route(lang, 'home')} label="Mine" />
+      <p class="ara pre">{d.footer.tagline}</p>
+    </div>
+    {d.footer.cols.map((c, i) => (
+      <nav class:list={['alt__kol', `alt__kol--${i + 1}`]} aria-label={c.title}>
+        <h2 class="araB">{c.title}</h2>
+        <ul role="list">{c.links.map(([t, k]) => <li><a href={href(k)}>{t}</a></li>)}</ul>
+      </nav>))}
+    <div class="alt__kol alt__kol--3">
+      <h2 class="araB">{d.footer.contactTitle}</h2>
+      <address>
+        <ul role="list">
+          <li><a href={`tel:${TEL}`}>{TEL_GOR}</a></li>
+          <li><a href={`mailto:${EPOSTA}`}>{EPOSTA}</a></li>
+          <li><a href={route(lang, 'appt', '#iletisim')}>{d.footer.address}</a></li>
+          <li><span>{d.footer.hours}</span></li>
+        </ul>
+      </address>
+    </div>
+  </div>
+  <div class="kap alt__cizgi">
+    <p class="kucuk">{d.footer.legal}</p>
+    <div class="alt__sag"><a class="kucuk" href={route(lang, 'appt', '#kvkk')}>{d.footer.kvkk}</a><LangSwitch lang={lang} page={page} /></div>
+  </div>
+</footer>
+<style>
+  .alt { background: var(--c-murekkep); color: var(--c-gri-200); padding-top: var(--s-5); }
+  .alt__ust { row-gap: 40px; padding-bottom: 48px; }
+  .alt__marka { grid-column: 1 / -1; display: grid; gap: 20px; align-content: start; }
+  .alt__kol { grid-column: span 2; }
+  .alt__kol--3 { grid-column: 1 / -1; }
+  .alt h2 { color: var(--c-beyaz); margin-bottom: 14px; }
+  .alt ul { padding: 0; margin: 0; display: grid; gap: 2px; }
+  .alt a, .alt span { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-gri-200); text-decoration: none; font-size: var(--fs-ara); }
+  .alt address { font-style: normal; }
+  .alt a:hover { color: var(--c-beyaz); text-decoration: underline; text-underline-offset: 4px; }
+  .alt__cizgi { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding-block: 20px 28px; border-top: 1px solid var(--c-gri-700); color: var(--c-gri-400); }
+  .alt__cizgi p { color: var(--c-gri-400); }
+  .alt__sag { display: flex; align-items: center; gap: 16px; }
+  .alt__sag :global(.dil) { color: var(--c-beyaz); }
+  .alt__sag :global(.dil:hover) { background: var(--c-gri-700); color: var(--c-beyaz); }
+  @media (min-width: 768px) { .alt__marka { grid-column: 1 / 5; } .alt__kol { grid-column: span 2; } .alt__kol--3 { grid-column: 5 / 9; } }
+  @media (min-width: 1024px) { .alt__marka { grid-column: 1 / 5; } .alt__kol--1 { grid-column: 6 / 8; } .alt__kol--2 { grid-column: 8 / 10; margin-left: 30px; } .alt__kol--3 { grid-column: 10 / 13; } }
+  @media (max-width: 767px) { .alt { padding-bottom: 88px; } :global(.sayfa--eylem) .alt { padding-bottom: 150px; } }
+</style>

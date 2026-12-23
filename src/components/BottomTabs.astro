@@ -1,0 +1,24 @@
+---
+// Mobil alt sekme çubuğu (mobil.psd: alt_sekme)
+import { DICT, route, type Lang } from '../i18n';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; active: 0 | 1 | 2 }
+const { lang, active } = Astro.props;
+const d = DICT[lang];
+const tabs = [['dis', d.nav.home, route(lang, 'home')], ['tarama', d.nav.treatments, route(lang, 'detail')], ['takvim', d.nav.bookShort, route(lang, 'appt')]];
+---
+<nav class="sekme" aria-label={d.nav.tabs}>
+  <ul role="list">
+    {tabs.map(([i, t, h], n) => <li><a href={h} class:list={n === active && 'aktif'} aria-current={n === active ? 'page' : undefined}><Icon name={i} size={26} /><span>{t}</span></a></li>)}
+    <li><button type="button" data-menu-ac aria-haspopup="dialog" aria-controls="mobil-menu"><Icon name="menu" size={26} /><span>{d.nav.menu}</span></button></li>
+  </ul>
+</nav>
+<style>
+  .sekme { display: none; }
+  @media (max-width: 767px) {
+    .sekme { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--c-beyaz); border-top: 1px solid var(--c-gri-200); padding: 6px 24px calc(6px + env(safe-area-inset-bottom)); }
+    .sekme ul { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; }
+    .sekme a, .sekme button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; width: 100%; border: 0; background: none; text-decoration: none; color: var(--c-gri-700); font: 13px/18px var(--f-metin); cursor: pointer; border-radius: var(--r-12); }
+    .sekme .aktif { color: var(--c-kobalt); font-weight: 600; }
+  }
+</style>

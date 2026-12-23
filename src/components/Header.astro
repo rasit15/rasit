@@ -1,0 +1,189 @@
+---
+import { DICT, route, TEL, TEL_GOR, type Lang, type PageKey } from '../i18n';
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import LangSwitch from './LangSwitch.astro';
+import Img from './Img.astro';
+import arkUst from '../assets/ark-ust.png';
+interface Props { lang: Lang; page: PageKey; active?: 'treatments' | 'contact' | 'home'; back?: { href: string; label: string; title?: string } }
+const { lang, page, active, back } = Astro.props;
+const d = DICT[lang];
+const tLink = (k: string) => (k === 'tarama' ? route(lang, 'detail') : route(lang, 'appt', `?tedavi=${k}`));
+const home = route(lang, 'home');
+const links = [
+  { key: 'tech', href: page === 'home' ? '#dis-karti' : home + '#dis-karti', label: d.nav.tech },
+  { key: 'doctors', href: page === 'home' ? '#hekimler' : home + '#hekimler', label: d.nav.doctors },
+  { key: 'contact', href: route(lang, 'appt'), label: d.nav.contact },
+];
+---
+<header class:list={['ust', back && 'ust--geri', back?.title && 'ust--baslikli']} data-ust>
+  <div class="ust__ic kap">
+    {back && <a class="ust__geri" href={back.href}><Icon name="geri" size={24} /><span class="gorunmez">{back.label}</span></a>}
+    {back?.title && <p class="ust__mbaslik h3">{back.title}</p>}
+    <Logo href={home} label={`Mine, ${d.nav.home}`} current={page === 'home'} />
+    <nav class="ust__nav" aria-label={d.nav.main}>
+      <ul role="list">
+        <li><button class:list={['ust__bag', active === 'treatments' && 'aktif']} type="button" aria-expanded="false" aria-controls="mega" data-mega-ac>{d.nav.treatments}<Icon name="ok_asagi" size={18} /></button></li>
+        {links.map((l) => <li><a class:list={['ust__bag', active === l.key && 'aktif']} href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ust__sag">
+      <a class="ust__tel" href={`tel:${TEL}`}><Icon name="telefon" size={20} /><span>{TEL_GOR}</span></a>
+      <LangSwitch lang={lang} page={page} />
+      <Button href={route(lang, 'appt')} class="ust__btn" data-hover-btn>{d.nav.book}</Button>
+      <button class="ust__menu" type="button" aria-haspopup="dialog" aria-controls="mobil-menu" data-menu-ac><Icon name="menu" size={24} /><span class="gorunmez">{d.nav.openMenu}</span></button>
+    </div>
+  </div>
+
+  <div class="mega" id="mega" hidden data-mega>
+    <div class="mega__panel kap">
+      <div class="mega__gruplar">
+        {d.mega.groups.map((g) => (
+          <div class="mega__grup">
+            <h2 class="kucuk mega__baslik">{g.title}</h2>
+            <ul role="list">
+              {g.items.map(([t, k]) => <li><a class:list={['mega__oge', k === 'tarama' && 'mega__oge--vurgu']} href={tLink(k)} aria-current={k === 'tarama' && page === 'detail' ? 'page' : undefined}>{t}</a></li>)}
+            </ul>
+          </div>))}
+      </div>
+      <div class="mega__one">
+        <Img src={arkUst} alt={d.mega.featAlt} widths={[240, 480]} sizes="240px" class="mega__gorsel" />
+        <p class="araB">{d.mega.featTitle}</p>
+        <a class="bag" href={route(lang, 'detail')}><span>{d.mega.featLink}</span><Icon name="ok_sag" size={20} /></a>
+      </div>
+    </div>
+  </div>
+  <div class="mega__ortu" hidden data-mega-ortu></div>
+</header>
+
+<dialog class="mmenu" id="mobil-menu" aria-label={d.nav.menu} data-mmenu>
+  <div class="mmenu__ust kap">
+    <Logo href={home} label={`Mine, ${d.nav.home}`} />
+    <button class="mmenu__kapat" type="button" data-menu-kapat><Icon name="kapat" size={24} /><span class="gorunmez">{d.nav.closeMenu}</span></button>
+  </div>
+  <nav class="kap" aria-label={d.nav.main}>
+    <ul role="list" class="mmenu__liste">
+      {[
+        { k: 'home', href: home, label: d.nav.home },
+        { k: 'treatments', href: route(lang, 'detail'), label: d.nav.treatments },
+        { k: 'tech', href: home + '#dis-karti', label: d.nav.tech },
+        { k: 'doctors', href: home + '#hekimler', label: d.nav.doctors },
+        { k: 'contact', href: route(lang, 'appt'), label: d.nav.contact },
+      ].map((l) => (
+        <li><a class:list={['mmenu__oge', (active ?? (page === 'home' ? 'home' : '')) === l.k && 'aktif']} href={l.href} aria-current={(active ?? (page === 'home' ? 'home' : '')) === l.k ? 'page' : undefined} data-menu-bag><span>{l.label}</span><Icon name="ileri" size={24} /></a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="kap mmenu__alt">
+    <div class="mmenu__acil">
+      <p class="h3">{d.mobileMenu.emergency}</p>
+      <p class="ara soluk">{d.mobileMenu.emergencySub}</p>
+      <a class="mmenu__tel araB" href={`tel:${TEL}`}><Icon name="telefon" size={24} />{TEL_GOR}</a>
+    </div>
+    <div class="mmenu__dil"><span class="kucuk soluk">{d.mobileMenu.language}</span><LangSwitch lang={lang} page={page} variant="satir" /></div>
+    <Button href={route(lang, 'appt')} full>{d.nav.book}</Button>
+  </div>
+</dialog>
+
+<style>
+  .ust { position: sticky; top: 0; z-index: 50; background: var(--c-beyaz); }
+  .ust__ic { height: var(--ust-h); display: flex; align-items: center; gap: var(--s-3); }
+  .ust__nav { margin-left: clamp(24px, 14vw, 196px); }
+  .ust__nav ul { display: flex; gap: 40px; padding: 0; margin: 0; }
+  .ust__bag { position: relative; display: inline-flex; align-items: center; gap: 4px; height: var(--ust-h); padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; font: var(--fw-semibold) var(--fs-ara)/var(--lh-ara) var(--f-metin); color: var(--c-murekkep); transition: color var(--sure); }
+  .ust__bag::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--c-kobalt); transform: scaleX(0); transition: transform var(--sure) var(--egri); }
+  .ust__bag:hover { color: var(--c-kobalt); }
+  .ust__bag.aktif, .ust__bag[aria-expanded=true] { color: var(--c-kobalt); }
+  .ust__bag.aktif::after, .ust__bag[aria-expanded=true]::after { transform: none; }
+  .ust__bag[aria-expanded=true] svg { transform: rotate(180deg); }
+  .ust__bag svg { transition: transform var(--sure); }
+  .ust__sag { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .ust__tel { display: inline-flex; align-items: center; gap: 8px; min-height: var(--dokunma); color: var(--c-murekkep); text-decoration: none; font: var(--fw-semibold) var(--fs-ara)/1 var(--f-metin); }
+  .ust__tel svg { color: var(--c-kobalt); }
+  .ust__tel:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  .ust__geri, .ust__mbaslik { display: none; }
+  .ust__geri { width: var(--dokunma); height: var(--dokunma); border-radius: var(--r-12); background: var(--c-beyaz); align-items: center; justify-content: center; color: var(--c-murekkep); }
+  @media (max-width: 767px) {
+    .ust--geri .ust__geri { display: inline-flex; }
+    .ust--geri :global(.logo) { display: none; }
+    .ust--baslikli { position: sticky; background: var(--c-mine); }
+    .ust--baslikli .ust__mbaslik { display: block; position: absolute; left: 50%; transform: translateX(-50%); }
+  }
+  .ust__menu, .mmenu__kapat { display: none; width: var(--dokunma); height: var(--dokunma); border: 0; border-radius: var(--r-12); background: var(--c-mine); align-items: center; justify-content: center; cursor: pointer; }
+  .mmenu__kapat { display: inline-flex; background: var(--c-kobalt-acik); color: var(--c-kobalt); }
+  @media (max-width: 1179px) { .ust__tel span { display: none; } }
+  @media (max-width: 1023px) {
+    .ust__nav, .ust__tel, .ust__sag :global(.dil) { display: none; }
+    .ust__menu { display: inline-flex; }
+  }
+  @media (max-width: 767px) { .ust__sag :global(.ust__btn) { display: none; } .ust { background: transparent; position: absolute; left: 0; right: 0; } :global(.sayfa--beyaz-ust) .ust { background: var(--c-beyaz); position: sticky; } .ust__menu { background: var(--c-beyaz); } }
+
+  .mega { position: absolute; left: 0; right: 0; top: var(--ust-h); z-index: 2; }
+  .mega__panel { background: var(--c-beyaz); border-radius: 0 0 var(--r-32) var(--r-32); padding-block: 40px 48px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--oluk); box-shadow: 0 30px 50px rgba(18,22,58,.08); }
+  .mega__gruplar { grid-column: 1 / 9; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--oluk); }
+  .mega__baslik { color: var(--c-gri-700); font-weight: 600; margin-bottom: 8px; }
+  .mega__grup ul { padding: 0; margin: 0; }
+  .mega__oge { display: block; padding: 8px 0; font: var(--fw-semibold) var(--fs-h3)/var(--lh-h3) var(--f-baslik); text-decoration: none; transition: color var(--sure), transform var(--sure) var(--egri); }
+  .mega__oge:hover { color: var(--c-kobalt); transform: translateX(4px); }
+  .mega__oge--vurgu { color: var(--c-kobalt); }
+  .mega__one { grid-column: 9 / 13; background: var(--c-kobalt-acik); border-radius: var(--r-24); padding: 20px 28px 16px; display: flex; flex-direction: column; }
+  .mega__one :global(.mega__gorsel) { width: 216px; margin: 0 auto 8px; }
+  .mega__ortu { position: fixed; inset: var(--ust-h) 0 0; background: rgba(18,22,58,.35); z-index: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mega:not([hidden]) .mega__panel { animation: mega-in .32s var(--egri); }
+    .mega__ortu:not([hidden]) { animation: fade .3s; }
+    @keyframes mega-in { from { opacity: 0; transform: translateY(-12px); } }
+    @keyframes fade { from { opacity: 0; } }
+  }
+
+  .mmenu { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0 0 32px; border: 0; background: var(--c-beyaz); color: var(--c-murekkep); overflow-y: auto; }
+  .mmenu::backdrop { background: rgba(18,22,58,.4); }
+  .mmenu__ust { height: var(--ust-h); display: flex; align-items: center; justify-content: space-between; }
+  .mmenu__liste { padding: 0; margin: 12px 0 0; }
+  .mmenu__oge { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 16px; margin-inline: -12px; border-radius: var(--r-16); text-decoration: none; font: var(--fw-bold) var(--fs-h2)/var(--lh-h2) var(--f-baslik); }
+  .mmenu__oge svg { color: var(--c-gri-400); }
+  .mmenu__oge:hover { background: var(--c-mine); }
+  .mmenu__oge.aktif { background: var(--c-kobalt-acik); color: var(--c-kobalt); }
+  .mmenu__oge.aktif svg { color: var(--c-kobalt); }
+  .mmenu__alt { display: grid; gap: 16px; margin-top: 28px; }
+  .mmenu__acil { background: var(--c-diseti-acik); border-radius: var(--r-20); padding: 20px 24px; }
+  .mmenu__tel { display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; min-height: var(--dokunma); color: var(--c-murekkep); text-decoration: none; }
+  .mmenu__tel svg { color: var(--c-kobalt); }
+  .mmenu__dil { display: flex; align-items: center; justify-content: space-between; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mmenu[open] { animation: mm-in .34s var(--egri); }
+    .mmenu[open] .mmenu__oge { animation: mm-oge .4s var(--egri) both; }
+    .mmenu[open] li:nth-child(2) .mmenu__oge { animation-delay: .04s } .mmenu[open] li:nth-child(3) .mmenu__oge { animation-delay: .08s } .mmenu[open] li:nth-child(4) .mmenu__oge { animation-delay: .12s } .mmenu[open] li:nth-child(5) .mmenu__oge { animation-delay: .16s }
+    @keyframes mm-in { from { opacity: 0; transform: translateY(-16px); } }
+    @keyframes mm-oge { from { opacity: 0; transform: translateX(-16px); } }
+  }
+</style>
+
+<script>
+  // Masaüstü "Tedaviler" açılır menüsü (layer comp: menu_acik)
+  const btn = document.querySelector<HTMLButtonElement>('[data-mega-ac]');
+  const mega = document.querySelector<HTMLElement>('[data-mega]');
+  const ortu = document.querySelector<HTMLElement>('[data-mega-ortu]');
+  const setMega = (open: boolean, focus = false) => {
+    if (!btn || !mega || !ortu) return;
+    btn.setAttribute('aria-expanded', String(open));
+    mega.hidden = !open; ortu.hidden = !open;
+    if (open && focus) mega.querySelector<HTMLElement>('a')?.focus();
+    if (!open && focus) btn.focus();
+  };
+  btn?.addEventListener('click', () => setMega(btn.getAttribute('aria-expanded') !== 'true'));
+  btn?.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setMega(true, true); } });
+  ortu?.addEventListener('click', () => setMega(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') setMega(false, true); });
+  mega?.addEventListener('focusout', (e) => { const t = e.relatedTarget as Node | null; if (t && !mega.contains(t) && t !== btn) setMega(false); });
+  matchMedia('(max-width: 1023px)').addEventListener('change', () => setMega(false));
+
+  // Mobil hamburger menü: <dialog> odağı içeride tutar, Esc ile kapanır
+  const dlg = document.querySelector<HTMLDialogElement>('[data-mmenu]');
+  document.querySelectorAll('[data-menu-ac]').forEach((b) => b.addEventListener('click', () => { dlg?.showModal(); document.documentElement.style.overflow = 'hidden'; }));
+  dlg?.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+  dlg?.querySelector('[data-menu-kapat]')?.addEventListener('click', () => dlg.close());
+  dlg?.querySelectorAll('[data-menu-bag]').forEach((a) => a.addEventListener('click', () => dlg.close()));
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) dlg?.close(); });
+</script>

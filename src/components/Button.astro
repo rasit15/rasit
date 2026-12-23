@@ -1,0 +1,28 @@
+---
+// Stil rehberindeki buton: birincil / ikincil; normal, hover, odak ve pasif durumları
+import Icon from './Icon.astro';
+interface Props { variant?: 'birincil' | 'ikincil' | 'beyaz'; href?: string; type?: 'button' | 'submit' | 'reset'; icon?: string; full?: boolean; disabled?: boolean; class?: string; [k: string]: any }
+const { variant = 'birincil', href, type = 'button', icon, full, disabled, class: c, ...rest } = Astro.props;
+const cls = ['btn', `btn--${variant}`, full && 'btn--tam', c];
+---
+{href && !disabled
+  ? <a class:list={cls} href={href} {...rest}><span><slot /></span>{icon && <Icon name={icon} size={22} />}</a>
+  : <button class:list={cls} type={type} disabled={disabled} {...rest}><span><slot /></span>{icon && <Icon name={icon} size={22} />}</button>}
+<style is:global>
+  .btn { --bz: var(--c-kobalt); --bm: var(--c-beyaz); --bc: var(--c-kobalt);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--btn-h); padding: 0 28px; border-radius: var(--r-14);
+    background: var(--bz); color: var(--bm); border: 2px solid var(--bc); font: var(--fw-semibold) 17px/26px var(--f-metin); text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background-color var(--sure), color var(--sure), border-color var(--sure), transform var(--sure) var(--egri), box-shadow var(--sure); }
+  .btn:hover { --bz: var(--c-kobalt-koyu); --bc: var(--c-kobalt-koyu); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: none; box-shadow: var(--odak); }
+  .btn--ikincil { --bz: var(--c-beyaz); --bm: var(--c-kobalt); --bc: var(--c-kobalt); }
+  .btn--ikincil:hover { --bz: var(--c-kobalt-acik); --bm: var(--c-kobalt-koyu); --bc: var(--c-kobalt-koyu); }
+  .btn--beyaz { --bz: var(--c-beyaz); --bm: var(--c-kobalt); --bc: var(--c-beyaz); }
+  .btn--beyaz:hover { --bz: var(--c-kobalt-acik); --bc: var(--c-kobalt-acik); --bm: var(--c-kobalt-koyu); }
+  .btn:disabled, .btn[aria-disabled=true] { --bz: var(--c-gri-200); --bm: var(--c-gri-700); --bc: var(--c-gri-200); cursor: not-allowed; transform: none; }
+  .btn--ikincil:disabled { --bz: var(--c-beyaz); --bc: var(--c-gri-200); }
+  .btn--tam { width: 100%; }
+  .btn svg { transition: transform var(--sure) var(--egri); }
+  .btn:hover svg { transform: translateX(3px); }
+</style>

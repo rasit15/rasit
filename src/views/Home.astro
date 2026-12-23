@@ -1,0 +1,314 @@
+---
+import { DICT, route, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import Img from '../components/Img.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Field from '../components/Field.astro';
+import Odontogram from '../components/Odontogram.astro';
+import ark from '../assets/ark.png';
+import implant from '../assets/implant.png';
+import plak from '../assets/plak.png';
+import oda from '../assets/oda.jpg';
+import h1 from '../assets/hekim-1.png';
+import h2 from '../assets/hekim-2.png';
+import h3 from '../assets/hekim-3.png';
+import h4 from '../assets/hekim-4.png';
+import { clinicLd, siteLd } from '../lib/ld';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = DICT[lang], h = d.home;
+const PIN = [76.35, 44.34];
+const slideImgs = [
+  { src: ark, w: [480, 820, 1231], s: '(min-width: 1024px) 818px, (min-width: 768px) 640px, 100vw', cls: 'g-ark' },
+  { src: implant, w: [180, 300, 378], s: '(min-width: 1024px) 240px, 160px', cls: 'g-implant' },
+  { src: plak, w: [400, 700, 1031], s: '(min-width: 1024px) 640px, 90vw', cls: 'g-plak' },
+];
+const cardImg: Record<string, any> = { implant, plak };
+const portraits = [[h1, 'pembe'], [h2, 'mavi'], [h3, 'mavi'], [h4, 'pembe']] as const;
+const dates = [11, 12, 13, 14, 15, 16].map((n) => ({ v: `2027-01-${n}`, t: `${n} ${d.appt.form.monthName} ${d.appt.form.daysLong[(n + 3) % 7]}` }));
+---
+<Base lang={lang} page="home" title={h.title} description={h.description} og="anasayfa" tab={0} active={undefined}
+  jsonld={[siteLd(lang, Astro.site!), clinicLd(lang, Astro.site!)]} bodyClass="sayfa--ana">
+
+  <section class="kahraman" aria-roledescription={lang === 'tr' ? 'slayt gösterisi' : 'carousel'} aria-label={h.slider.label} data-slider>
+    <div class="kap izgara kahraman__ic">
+      <div class="slaytlar">
+        {h.slides.map((s, i) => (
+          <div class:list={['slayt', i === 0 && 'aktif']} role="group" aria-roledescription={lang === 'tr' ? 'slayt' : 'slide'} aria-label={`${i + 1} ${h.slider.of} ${h.slides.length}`} aria-hidden={i ? 'true' : undefined} inert={i ? true : undefined} data-slayt>
+            <div class="slayt__metin">
+              {i === 0 ? <h1 class="h1 pre">{s.title}</h1> : <h2 class="h1 pre">{s.title}</h2>}
+              <p class="govde soluk">{s.text}</p>
+            </div>
+            <div class:list={['slayt__gorsel', slideImgs[i].cls]}>
+              <Img src={slideImgs[i].src} alt={s.alt} widths={slideImgs[i].w} sizes={slideImgs[i].s} eager={i === 0} />
+              {i === 0 && (
+                <div class="etiket" style={`left:${PIN[0]}%;top:${PIN[1]}%`}>
+                  <span class="etiket__nokta" aria-hidden="true"></span>
+                  <span class="etiket__cizgi" aria-hidden="true"></span>
+                  <p class="etiket__kart"><span class="etiket__no h3">36</span><span><strong class="araB">{s.tag![0]}</strong><span class="kucuk soluk">{s.tag![1]}</span></span></p>
+                </div>)}
+            </div>
+          </div>))}
+      </div>
+      <div class="kahraman__eylem">
+        <div class="kahraman__btn">
+          <Button href={route(lang, 'appt')}>{d.nav.book}</Button>
+          <Button variant="ikincil" href={route(lang, 'detail')}>{h.secondary}</Button>
+        </div>
+        <div class="noktalar">
+          {h.slides.map((_, i) => <button type="button" class:list={['nokta', i === 0 && 'aktif']} aria-label={`${h.slider.slide} ${i + 1} ${h.slider.of} ${h.slides.length}`} aria-current={i === 0 ? 'true' : undefined} data-nokta={i}></button>)}
+          <button type="button" class="durdur" data-durdur aria-label={h.slider.pause} data-l-dur={h.slider.pause} data-l-oyna={h.slider.play}><Icon name="dur" size={18} /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kap hizli" aria-labelledby="hizli-baslik">
+    <form class="hizli__kart" action={route(lang, 'appt')} method="get" data-belir>
+      <h2 class="gorunmez" id="hizli-baslik">{h.quick.title}</h2>
+      <Field kind="select" name="tedavi" label={h.quick.treatment} icon="tarama"
+        options={['tarama', 'agri', 'implant', 'plak', 'kanal', 'beyazlatma'].map((k) => [k, d.treatments[k]])} />
+      <Field kind="select" name="hekim" label={h.quick.doctor} icon="kisi" options={[['0', h.quick.any], ...d.doctors.map(([n], i) => [String(i + 1), n])]} />
+      <Field kind="select" name="tarih" label={h.quick.date} icon="takvim" value="2027-01-12" options={dates.map((x) => [x.v, x.t])} />
+      <Button type="submit" class="hizli__btn">{h.quick.submit}</Button>
+    </form>
+  </section>
+
+  <section class="kap bolum tedaviler" id="tedaviler" aria-labelledby="ted-baslik">
+    <div class="bolum-bas">
+      <h2 class="h2" id="ted-baslik" data-belir>{h.why.title}</h2>
+      <a class="bag" href={route(lang, 'detail')}><span>{h.why.all}</span><Icon name="ok_sag" size={20} /></a>
+    </div>
+    <ul role="list" class="bento">
+      {h.cards.map((c, i) => (
+        <li class:list={['kart', `kart--${c.key}`]} data-belir style={`--sira:${i}`}>
+          {c.link && <a class="bag kart__bag" href={route(lang, 'appt', `?tedavi=${c.key}`)}><span>{c.link}</span><Icon name="ok_sag" size={20} /></a>}
+          {cardImg[c.key] && <Img src={cardImg[c.key]} alt="" widths={c.key === 'plak' ? [420, 840] : [180, 360]} sizes={c.key === 'plak' ? '(min-width: 1024px) 400px, 70vw' : '(min-width: 1024px) 160px, 120px'} class="kart__gorsel" />}
+          {!c.link && <Icon name={c.key} size={52} class="kart__ikon" />}
+          <div class="kart__metin">
+            <h3 class="h3">{c.link ? c.title : <a class="kart__ana-bag" href={route(lang, 'appt', `?tedavi=${c.key}`)}>{c.title}</a>}</h3>
+            <p class="ara pre">{c.text}</p>
+          </div>
+        </li>))}
+    </ul>
+  </section>
+
+  <section class="dis-karti koyu" id="dis-karti" aria-labelledby="kart-baslik">
+    <div class="kap bolum">
+      <div class="izgara dis-karti__bas">
+        <h2 class="h2" id="kart-baslik" data-belir>{h.chart.title}</h2>
+        <p class="govde" data-belir style="--sira:1">{h.chart.text}</p>
+      </div>
+      <Odontogram lang={lang} />
+    </div>
+  </section>
+
+  <section class="kap bolum ziyaret" id="ilk-ziyaret" aria-labelledby="ziyaret-baslik">
+    <div class="izgara">
+      <div class="ziyaret__gorsel" data-belir>
+        <Img src={oda} alt={h.visit.alt} widths={[400, 720, 1100, 1500]} sizes="(min-width: 1024px) 690px, (min-width: 768px) 720px, 100vw" />
+      </div>
+      <div class="ziyaret__metin">
+        <h2 class="h2 pre" id="ziyaret-baslik" data-belir>{h.visit.title}</h2>
+        <ol role="list" class="adimlar">
+          {h.visit.steps.map(([t, b, x], i) => (
+            <li data-belir style={`--sira:${i}`}><span class="araB adim__sure">{t}</span><div><h3 class="h3">{b}</h3><p class="ara soluk">{x}</p></div></li>))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="kap hekimler" id="hekimler" aria-labelledby="hekim-baslik">
+    <div class="bolum-bas">
+      <h2 class="h2" id="hekim-baslik" data-belir>{h.team.title}</h2>
+      <a class="bag" href={route(lang, 'appt')}><span>{h.team.all}</span><Icon name="ok_sag" size={20} /></a>
+    </div>
+    <ul role="list" class="hekim-liste">
+      {d.doctors.map(([n, b], i) => (
+        <li class="hekim" data-belir style={`--sira:${i}`}>
+          <div class:list={['hekim__portre', `hekim__portre--${portraits[i][1]}`]}>
+            <Img src={portraits[i][0]} alt={`${n}, ${h.team.alt}`} widths={[300, 560]} sizes="(min-width: 1024px) 282px, (min-width: 768px) 340px, 45vw" />
+          </div>
+          <h3 class="h3"><a href={route(lang, 'appt', `?hekim=${i + 1}`)}>{n}</a></h3>
+          <p class="ara soluk">{b}</p>
+        </li>))}
+    </ul>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  /* ---------- Kahraman ---------- */
+  .kahraman { background: var(--c-kobalt-acik); padding-top: 100px; padding-bottom: 40px; overflow: hidden; }
+  .kahraman__ic { grid-template-rows: auto; }
+  .slaytlar { grid-column: 1 / -1; display: grid; }
+  .slayt { grid-area: 1 / 1; display: grid; gap: 16px; transition: opacity .5s var(--egri), visibility .5s; }
+  .slayt:not(.aktif) { opacity: 0; visibility: hidden; }
+  .slayt__metin { display: grid; gap: 16px; align-content: start; }
+  .slayt__gorsel { position: relative; margin-inline: -16px; display: grid; place-items: center; min-height: 300px; }
+  .slayt__gorsel :global(img) { width: 100%; }
+  .g-implant :global(img) { width: auto; height: 300px; }
+  .g-plak :global(img) { width: 92%; }
+  .kahraman__eylem { grid-column: 1 / -1; display: grid; gap: 20px; margin-top: 8px; }
+  .kahraman__btn { display: grid; gap: 12px; }
+  .noktalar { display: flex; align-items: center; gap: 0; }
+  .nokta { width: 32px; height: var(--dokunma); border: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .nokta::before { content: ''; width: 8px; height: 8px; border-radius: 4px; background: var(--c-gri-400); transition: width var(--sure) var(--egri), background-color var(--sure); }
+  .nokta.aktif { width: 52px; }
+  .nokta.aktif::before { width: 36px; background: var(--c-kobalt); }
+  .durdur { margin-left: 8px; width: var(--dokunma); height: var(--dokunma); border-radius: 50%; border: 0; background: rgba(255,255,255,.7); color: var(--c-murekkep); display: grid; place-items: center; cursor: pointer; }
+  .durdur:hover { background: var(--c-beyaz); }
+
+  .etiket { position: absolute; width: 0; height: 0; z-index: 2; }
+  .etiket__nokta { position: absolute; left: -5px; top: -8px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-beyaz); border: 2.5px solid var(--c-murekkep); box-sizing: content-box; }
+  .etiket__cizgi { position: absolute; left: -1px; top: -34px; width: 2px; height: 26px; background: var(--c-murekkep); }
+  .etiket__kart { position: absolute; left: -134px; top: -88px; display: flex; align-items: center; gap: 10px; width: max-content; padding: 8px 16px 8px 8px; border-radius: var(--r-14); background: var(--c-beyaz); box-shadow: var(--golge-etiket); }
+  .etiket__kart > span:last-child { display: grid; }
+  .etiket__kart .kucuk { display: none; }
+  .etiket__no { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: var(--c-kobalt); color: var(--c-beyaz); }
+  @media (prefers-reduced-motion: no-preference) {
+    .etiket__nokta::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--c-kobalt); animation: nabiz 2.2s ease-out infinite; }
+    @keyframes nabiz { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+    .slayt.aktif .slayt__gorsel { animation: gir .9s var(--egri) both; }
+    .slayt.aktif .slayt__metin > * { animation: gir .7s var(--egri) both; }
+    .slayt.aktif .slayt__metin > p { animation-delay: .08s; }
+    @keyframes gir { from { opacity: 0; transform: translateY(18px); } }
+  }
+
+  @media (min-width: 768px) {
+    .kahraman { padding-top: 64px; padding-bottom: 120px; }
+    .kahraman__btn { display: flex; gap: 16px; }
+    .slayt { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--oluk); }
+    .slayt__metin { grid-column: 1 / 6; }
+    .slayt__gorsel { grid-column: 2 / 9; margin-inline: 0 -24px; }
+  }
+  @media (min-width: 1024px) {
+    .kahraman { padding-top: 76px; padding-bottom: 0; height: 720px; }
+    .kahraman__ic { position: relative; }
+    .slayt { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .slayt__metin { grid-column: 1 / 6; gap: 24px; padding-right: 10px; }
+    .slayt__metin p { max-width: 470px; }
+    .slayt__gorsel { grid-column: 6 / 13; margin: 4px calc(-1 * min(80px, var(--kenar))) 0 -48px; align-self: start; min-height: 560px; place-items: start center; }
+    .g-implant :global(img) { height: 640px; margin-top: -40px; margin-left: 140px; }
+    .g-plak :global(img) { width: 92%; margin-top: 90px; }
+    .kahraman__eylem { position: absolute; left: var(--kenar); top: 448px; width: 560px; margin: 0; gap: 52px; }
+    .etiket__cizgi { top: -92px; height: 86px; }
+    .etiket__kart { left: -150px; top: -168px; gap: 16px; padding: 12px 22px 12px 12px; border-radius: var(--r-16); }
+    .etiket__kart .kucuk { display: block; }
+    .etiket__no { width: 54px; height: 54px; border-radius: var(--r-12); }
+    .etiket__nokta { width: 11px; height: 11px; border-width: 3px; left: -7px; top: -13px; }
+  }
+
+  /* ---------- Hızlı randevu ---------- */
+  .hizli { position: relative; z-index: 3; }
+  .hizli__kart { display: grid; gap: 16px; background: var(--c-beyaz); border-radius: var(--r-24); padding: 24px; box-shadow: var(--golge-kart); }
+  @media (max-width: 767px) { .hizli { margin-top: 24px; } }
+  @media (min-width: 768px) { .hizli { margin-top: -72px; } .hizli__kart { grid-template-columns: 1fr 1fr; padding: 28px 32px 32px; } }
+  @media (min-width: 1024px) { .hizli__kart { grid-template-columns: 282fr 258fr 258fr 274fr; column-gap: 18px; align-items: end; } }
+
+  /* ---------- Tedaviler ---------- */
+  .bento { display: grid; gap: var(--oluk); padding: 0; margin: 0; }
+  .kart { position: relative; border-radius: var(--r-28); padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 278px; background: var(--c-beyaz); overflow: hidden; transition: transform var(--sure) var(--egri), box-shadow var(--sure); }
+  .kart:hover { transform: translateY(-4px); box-shadow: var(--golge-kart); }
+  .kart__metin { display: grid; gap: 8px; }
+  .kart__bag { margin-bottom: auto; align-self: flex-start; position: static; }
+  .kart__bag::after, .kart__ana-bag::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .kart__ana-bag { text-decoration: none; }
+  .kart__ana-bag:hover { color: var(--c-kobalt); }
+  .kart__ana-bag:focus-visible { outline: none; }
+  .kart:has(.kart__ana-bag:focus-visible), .kart:has(.kart__bag:focus-visible) { outline: 3px solid var(--c-kobalt); outline-offset: 3px; }
+  .kart--plak:has(.kart__bag:focus-visible) { outline-color: var(--c-murekkep); }
+  .kart__ikon { color: var(--c-kobalt); position: absolute; top: 32px; left: 32px; }
+  .kart--implant { background: var(--c-diseti-acik); min-height: 420px; }
+  .kart--implant .kart__bag { color: var(--c-murekkep); }
+  .kart--implant :global(.kart__gorsel) { position: absolute; top: 34px; right: 40px; height: 290px; width: auto; transition: transform .5s var(--egri); }
+  .kart--plak { background: var(--c-kobalt); color: var(--c-beyaz); }
+  .kart--plak .kart__bag { color: var(--c-beyaz); }
+  .kart--plak :global(.kart__gorsel) { position: absolute; top: 60px; right: -40px; width: 280px; transition: transform .5s var(--egri); }
+  .kart--plak .kart__metin { max-width: 62%; }
+  .kart:hover :global(.kart__gorsel) { transform: translateY(-6px) rotate(-2deg); }
+  @media (min-width: 768px) {
+    .bento { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .kart--implant { grid-column: 1 / 5; grid-row: 1 / 3; }
+    .kart--plak { grid-column: 5 / 9; }
+    .kart--kanal { grid-column: 5 / 9; }
+    .kart--beyazlatma { grid-column: 1 / 9; }
+  }
+  @media (min-width: 1024px) {
+    .bento { grid-template-columns: 486fr 333fr 333fr; grid-template-rows: 278px 278px; }
+    .kart { padding: 32px 36px 36px; }
+    .kart--implant { grid-column: 1; grid-row: 1 / 3; }
+    .kart--implant :global(.kart__gorsel) { height: 430px; top: 34px; right: 70px; }
+    .kart--plak { grid-column: 2 / 4; grid-row: 1; }
+    .kart--plak :global(.kart__gorsel) { width: 400px; top: 18px; right: 26px; }
+    .kart--plak .kart__metin { max-width: 300px; }
+    .kart--kanal { grid-column: 2; grid-row: 2; }
+    .kart--beyazlatma { grid-column: 3; grid-row: 2; }
+  }
+
+  /* ---------- Diş kartı ---------- */
+  .dis-karti { background: var(--c-kobalt); color: var(--c-beyaz); }
+  .dis-karti__bas { row-gap: 16px; margin-bottom: 48px; }
+  .dis-karti__bas h2 { grid-column: 1 / -1; }
+  .dis-karti__bas p { grid-column: 1 / -1; }
+  @media (min-width: 1024px) { .dis-karti__bas h2 { grid-column: 1 / 7; } .dis-karti__bas p { grid-column: 7 / 13; } }
+
+  /* ---------- İlk ziyaret ---------- */
+  .ziyaret .izgara { row-gap: 40px; align-items: start; }
+  .ziyaret__gorsel { grid-column: 1 / -1; border-radius: var(--r-28); overflow: hidden; aspect-ratio: 690 / 520; }
+  .ziyaret__gorsel :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; transition: transform 1.2s var(--egri); }
+  .ziyaret__gorsel:hover :global(img) { transform: scale(1.03); }
+  .ziyaret__metin { grid-column: 1 / -1; }
+  .adimlar { margin: 36px 0 0; padding: 0; }
+  .adimlar li { display: grid; grid-template-columns: 100px 1fr; gap: 16px; padding: 18px 0 14px; border-top: 1px solid var(--c-gri-200); }
+  .adimlar li div { display: grid; gap: 4px; }
+  .adim__sure { color: var(--c-kobalt); padding-top: 3px; }
+  @media (min-width: 1024px) { .ziyaret__gorsel { grid-column: 1 / 8; } .ziyaret__metin { grid-column: 8 / 13; margin-left: 30px; } .adimlar li { grid-template-columns: 116px 1fr; padding: 18px 0 13px; } }
+
+  /* ---------- Hekimler ---------- */
+  .hekimler { padding-bottom: 0; }
+  .hekim-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--oluk); padding: 0; margin: 0; }
+  .hekim { position: relative; display: grid; gap: 4px; }
+  .hekim__portre { border-radius: var(--r-28); overflow: hidden; aspect-ratio: 282 / 300; margin-bottom: 14px; display: flex; align-items: flex-end; justify-content: center; }
+  .hekim__portre--pembe { background: var(--c-diseti-acik); }
+  .hekim__portre--mavi { background: var(--c-kobalt-acik); }
+  .hekim__portre :global(img) { height: 106%; width: auto; max-width: none; margin-bottom: -7%; transition: transform .6s var(--egri); transform-origin: bottom center; }
+  .hekim:hover .hekim__portre :global(img) { transform: scale(1.04); }
+  .hekim h3 a { text-decoration: none; }
+  .hekim h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-28); }
+  .hekim h3 a:hover { color: var(--c-kobalt); }
+  @media (min-width: 1024px) { .hekim-liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .hekim .h3 { font-size: 18px; line-height: 24px; } .hekim .ara { font-size: 14px; line-height: 20px; } }
+</style>
+
+<script>
+  // Ana sayfa slider'ı (layer comp: slider_2). Hareket azaltma açıksa otomatik oynatma yok.
+  const root = document.querySelector<HTMLElement>('[data-slider]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slayt]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-nokta]')];
+    const pause = root.querySelector<HTMLButtonElement>('[data-durdur]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = 0, playing = !reduce, hover = false;
+    const go = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { const on = i === cur; s.classList.toggle('aktif', on); s.toggleAttribute('inert', !on); on ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true'); });
+      dots.forEach((d, i) => { d.classList.toggle('aktif', i === cur); i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    };
+    const tick = () => { clearInterval(timer); if (playing && !hover) timer = window.setInterval(() => go(cur + 1), 6500); };
+    const setPlay = (p: boolean) => { playing = p; pause.setAttribute('aria-label', p ? pause.dataset.lDur! : pause.dataset.lOyna!); pause.innerHTML = p ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>'; tick(); };
+    dots.forEach((d) => d.addEventListener('click', () => { go(+d.dataset.nokta!); tick(); }));
+    pause.addEventListener('click', () => setPlay(!playing));
+    root.addEventListener('mouseenter', () => { hover = true; tick(); });
+    root.addEventListener('mouseleave', () => { hover = false; tick(); });
+    root.addEventListener('focusin', () => { hover = true; tick(); });
+    root.addEventListener('focusout', () => { hover = false; tick(); });
+    const q = new URLSearchParams(location.search).get('slayt');
+    if (q) go(+q - 1);
+    setPlay(playing && !q);
+  }
+</script>

@@ -1,0 +1,60 @@
+---
+// Form elemanları (stil_rehberi: form_secim, form_girdi, form_onay, form_anahtar)
+import Icon from './Icon.astro';
+interface Props {
+  kind: 'select' | 'text' | 'tel' | 'textarea' | 'checkbox' | 'toggle';
+  name: string; label: string; icon?: string; options?: (string[])[]; value?: string; placeholder?: string;
+  required?: boolean; error?: string; autocomplete?: string; checked?: boolean; id?: string; inputmode?: string; class?: string;
+}
+const { kind, name, label, icon, options = [], value, placeholder, required, error, autocomplete, checked, inputmode, class: c } = Astro.props;
+const id = Astro.props.id ?? `f-${name}`;
+const errId = `${id}-hata`;
+---
+{kind === 'checkbox' || kind === 'toggle' ? (
+  <div class:list={['onay', kind === 'toggle' && 'onay--anahtar', c]} data-alan={name}>
+    <input type="checkbox" id={id} name={name} checked={checked} required={required} aria-describedby={error ? errId : undefined} />
+    <label for={id} class="kucuk">{kind === 'checkbox' && <span class="onay__kutu" aria-hidden="true"><Icon name="onay" size={16} /></span>}<span><slot />{label}</span>{kind === 'toggle' && <span class="onay__ray" aria-hidden="true"></span>}</label>
+    {error && <p class="alan__hata kucuk" id={errId} hidden><Icon name="uyari" size={16} />{error}</p>}
+  </div>
+) : (
+  <div class:list={['alan', icon && 'alan--ikonlu', c]} data-alan={name}>
+    <label class="alan__etiket kucuk" for={id}>{label}</label>
+    <div class="alan__kutu">
+      {icon && <Icon name={icon} size={22} class="alan__ikon" />}
+      {kind === 'select' && <select id={id} name={name} aria-describedby={error ? errId : undefined}>{options.map(([v, t]) => <option value={v} selected={v === value}>{t}</option>)}</select>}
+      {kind === 'select' && <Icon name="ok_asagi" size={22} class="alan__ok" />}
+      {(kind === 'text' || kind === 'tel') && <input id={id} name={name} type={kind} value={value} placeholder={placeholder} required={required} autocomplete={autocomplete} inputmode={inputmode as any} aria-describedby={error ? errId : undefined} />}
+      {kind === 'textarea' && <textarea id={id} name={name} rows="3" placeholder={placeholder} aria-describedby={error ? errId : undefined}></textarea>}
+    </div>
+    {error && <p class="alan__hata kucuk" id={errId} hidden><Icon name="uyari" size={16} />{error}</p>}
+  </div>
+)}
+<style is:global>
+  .alan { display: grid; gap: 6px; min-width: 0; }
+  .alan__etiket { font-weight: 600; color: var(--c-gri-700); }
+  .alan__kutu { position: relative; }
+  .alan select, .alan input, .alan textarea { width: 100%; min-height: 54px; padding: 13px 18px; border: 2px solid var(--c-gri-200); border-radius: var(--r-12); background: var(--c-beyaz); font-size: var(--fs-ara); line-height: var(--lh-ara); color: var(--c-murekkep); transition: border-color var(--sure), box-shadow var(--sure); appearance: none; }
+  .alan textarea { resize: vertical; min-height: 96px; }
+  .alan--ikonlu select, .alan--ikonlu input { padding-left: 48px; }
+  .alan select { padding-right: 48px; cursor: pointer; text-overflow: ellipsis; }
+  .alan__ikon { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--c-kobalt); pointer-events: none; }
+  .alan__ok { position: absolute; right: 16px; top: 50%; translate: 0 -50%; pointer-events: none; }
+  .alan select:hover, .alan input:hover, .alan textarea:hover { border-color: var(--c-gri-400); }
+  .alan select:focus-visible, .alan input:focus-visible, .alan textarea:focus-visible { outline: none; border-color: var(--c-kobalt); box-shadow: 0 0 0 4px var(--c-kobalt-acik); }
+  .alan ::placeholder { color: #6E7491; }
+  .alan [aria-invalid=true] { border-color: var(--c-diseti); background: #FFF7F6; }
+  .alan__hata { display: flex; gap: 6px; align-items: flex-start; color: #B3261E; font-weight: 600; margin-top: 2px; }
+  .alan__hata svg { flex: none; margin-top: 2px; }
+  .onay { display: grid; gap: 4px; }
+  .onay input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .onay label { display: flex; align-items: flex-start; gap: 12px; min-height: var(--dokunma); padding-top: 10px; cursor: pointer; color: var(--c-gri-700); }
+  .onay__kutu { flex: none; width: 24px; height: 24px; margin-top: -2px; border-radius: 7px; border: 2px solid var(--c-gri-400); background: var(--c-beyaz); display: grid; place-items: center; color: transparent; transition: background-color var(--sure), border-color var(--sure); }
+  .onay input:checked + label .onay__kutu { background: var(--c-kobalt); border-color: var(--c-kobalt); color: var(--c-beyaz); }
+  .onay input:focus-visible + label .onay__kutu, .onay input:focus-visible + label .onay__ray { box-shadow: var(--odak); }
+  .onay input[aria-invalid=true] + label .onay__kutu { border-color: #B3261E; }
+  .onay--anahtar label { align-items: center; justify-content: space-between; padding: 0; font-size: var(--fs-ara); line-height: var(--lh-ara); color: var(--c-murekkep); }
+  .onay__ray { position: relative; flex: none; width: 52px; height: 30px; border-radius: 15px; background: var(--c-gri-400); transition: background-color var(--sure); }
+  .onay__ray::after { content: ''; position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--c-beyaz); transition: transform var(--sure) var(--egri); }
+  .onay input:checked + label .onay__ray { background: var(--c-kobalt); }
+  .onay input:checked + label .onay__ray::after { transform: translateX(22px); }
+</style>

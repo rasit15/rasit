@@ -1,0 +1,107 @@
+---
+// Etkileşimli diş kartı: dişe dokununca durumu ve notu gösterilir
+import { DICT, route, type Lang } from '../i18n';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = DICT[lang].home.chart;
+const TW = [9, 10, 10.5, 7, 7, 7.7, 6.5, 8.5];
+const W = [...TW, ...[...TW].reverse()];
+const rows = [[18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]];
+const ST: Record<number, 'kontrol' | 'tedavi'> = { 36: 'kontrol', 16: 'tedavi', 24: 'tedavi', 45: 'tedavi' };
+const st = (n: number) => ST[n] ?? 'saglikli';
+const label = (n: number) => lang === 'tr' ? `${n} ${c.tooth}, ${c.legend[st(n)]}` : `${c.tooth} ${n}, ${c.legend[st(n)]}`;
+const zig = (up: boolean) => up ? '2,8 5,2 8,8 11,2 14,8' : '2,2 5,8 8,2 11,8 14,2';
+---
+<div class="odonto" data-odonto>
+  <p class="gorunmez" id="odonto-ipucu">{c.hint}. {c.scroll}.</p>
+  <div class="odonto__kaydir" tabindex="0" role="region" aria-label={c.title} aria-describedby="odonto-ipucu">
+    {rows.map((row, r) => (
+      <ul role="list" class:list={['odonto__sira', r ? 'alt-cene' : 'ust-cene']} aria-label={r ? c.lower : c.upper}>
+        {row.map((n, i) => (
+          <li style={`--w:${W[i]}`}>
+            <button type="button" class:list={['dis', `dis--${st(n)}`, n === 36 && 'secili']} aria-pressed={n === 36 ? 'true' : 'false'} aria-label={label(n)} data-dis={n} data-durum={st(n)}>
+              <span class="dis__no kucuk" aria-hidden="true">{n}</span>
+              <span class="dis__kron" aria-hidden="true">
+                {W[i] > 8.9 && <svg viewBox="0 0 16 10" class="dis__oluk"><polyline points={zig(!r)} /></svg>}
+                {st(n) === 'tedavi' && <Icon name="onay" size={20} />}
+              </span>
+            </button>
+          </li>))}
+      </ul>))}
+  </div>
+  <div class="odonto__alt">
+    <ul role="list" class="lejant">
+      {(['saglikli', 'tedavi', 'kontrol'] as const).map((k) => <li><span class:list={['lejant__renk', `lejant__renk--${k}`]} aria-hidden="true">{k === 'tedavi' && <Icon name="onay" size={14} />}</span>{c.legend[k]}</li>)}
+    </ul>
+    <div class="detay" aria-live="polite" data-detay>
+      <span class="detay__ok" aria-hidden="true" data-ok></span>
+      <div>
+        <p class="h3" data-baslik>{lang === 'tr' ? `36 numaralı diş` : `Tooth 36`}</p>
+        <p class="ara soluk" data-not>{c.notes.kontrol}</p>
+      </div>
+      <Button href={route(lang, 'appt', '?tedavi=tarama')}>{DICT[lang].nav.book}</Button>
+    </div>
+  </div>
+  <script type="application/json" data-notlar set:html={JSON.stringify({ notes: c.notes, tr: lang === 'tr' })} />
+</div>
+<style>
+  .odonto__kaydir { overflow-x: auto; margin-inline: calc(-1 * var(--kenar)); padding: 4px var(--kenar) 12px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; }
+  .odonto__sira { display: flex; gap: 8px; margin: 0; padding: 0; min-width: 900px; }
+  .odonto__sira + .odonto__sira { margin-top: 16px; }
+  .odonto__sira li { flex: var(--w) 1 0; min-width: 44px; scroll-snap-align: start; }
+  .dis { width: 100%; padding: 0; border: 0; background: none; color: var(--c-beyaz); cursor: pointer; display: flex; flex-direction: column; align-items: stretch; gap: 8px; border-radius: 14px; }
+  .alt-cene .dis { flex-direction: column-reverse; }
+  .dis__no { font-weight: 600; text-align: center; }
+  .dis__kron { position: relative; height: 92px; background: var(--c-beyaz); color: var(--c-kobalt); display: grid; place-items: center; border-radius: 14px 14px 28px 28px; transition: transform var(--sure) var(--egri), box-shadow var(--sure), background-color var(--sure); }
+  .alt-cene .dis__kron { border-radius: 28px 28px 14px 14px; }
+  .dis__oluk { position: absolute; left: 24%; width: 52%; height: 9px; fill: none; stroke: #B9C5FF; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .ust-cene .dis__oluk { bottom: 22px; } .alt-cene .dis__oluk { top: 22px; }
+  .dis--tedavi .dis__kron { background: var(--c-kobalt-acik); }
+  .dis--kontrol .dis__kron { background: var(--c-diseti); }
+  .dis--kontrol .dis__oluk { stroke: var(--c-murekkep); }
+  .dis:hover .dis__kron { transform: translateY(-4px); }
+  .alt-cene .dis:hover .dis__kron { transform: translateY(4px); }
+  .dis.secili .dis__kron { box-shadow: 0 0 0 3px var(--c-kobalt), 0 0 0 6px var(--c-beyaz); }
+  .dis:focus-visible { outline: none; }
+  .dis:focus-visible .dis__kron { box-shadow: 0 0 0 3px var(--c-kobalt), 0 0 0 6px var(--c-murekkep), 0 0 0 9px var(--c-beyaz); }
+  .odonto__alt { display: grid; gap: 24px; margin-top: 32px; }
+  .lejant { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 0; margin: 0; font-size: var(--fs-ara); }
+  .lejant li { display: flex; align-items: center; gap: 8px; }
+  .lejant__renk { width: 20px; height: 20px; border-radius: 6px; background: var(--c-beyaz); display: grid; place-items: center; color: var(--c-kobalt); }
+  .lejant__renk--tedavi { background: var(--c-kobalt-acik); }
+  .lejant__renk--kontrol { background: var(--c-diseti); }
+  .detay { position: relative; display: grid; gap: 16px; background: var(--c-beyaz); color: var(--c-murekkep); border-radius: var(--r-20); padding: 24px 28px; }
+  .detay > div { display: grid; gap: 6px; }
+  .detay__ok { display: none; }
+  .detay :global(.btn:focus-visible) { box-shadow: var(--odak); }
+  @media (min-width: 1024px) {
+    .odonto__kaydir { overflow: visible; margin: 0; padding: 0; }
+    .odonto__sira { min-width: 0; }
+    .odonto__alt { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--oluk); align-items: start; margin-top: 50px; }
+    .lejant { grid-column: 1 / 7; margin-top: 50px; }
+    .detay { grid-column: 7 / 13; grid-template-columns: 1fr auto; align-items: center; min-height: 126px; }
+    .detay__ok { display: block; position: absolute; top: -13px; left: var(--ok-x, 50%); width: 26px; height: 14px; translate: -50% 0; background: var(--c-beyaz); clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: left .35s var(--egri); }
+  }
+  @media (prefers-reduced-motion: no-preference) { .detay.degisti > div { animation: not-gir .35s var(--egri); } @keyframes not-gir { from { opacity: 0; transform: translateY(6px); } } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-odonto]').forEach((root) => {
+    const { notes, tr } = JSON.parse(root.querySelector('[data-notlar]')!.textContent!);
+    const detay = root.querySelector<HTMLElement>('[data-detay]')!;
+    const ok = root.querySelector<HTMLElement>('[data-ok]')!;
+    const teeth = [...root.querySelectorAll<HTMLButtonElement>('[data-dis]')];
+    const place = () => { const s = root.querySelector<HTMLElement>('.dis.secili'); if (!s) return; const a = s.getBoundingClientRect(), b = detay.getBoundingClientRect(); const x = Math.min(Math.max(a.left + a.width / 2 - b.left, 24), b.width - 24); ok.style.setProperty('--ok-x', x + 'px'); ok.style.opacity = a.left + a.width / 2 < b.left ? '0' : '1'; };
+    const select = (t: HTMLButtonElement) => {
+      teeth.forEach((x) => { const on = x === t; x.classList.toggle('secili', on); x.setAttribute('aria-pressed', String(on)); });
+      const n = t.dataset.dis!;
+      detay.querySelector('[data-baslik]')!.textContent = tr ? `${n} numaralı diş` : `Tooth ${n}`;
+      detay.querySelector('[data-not]')!.textContent = notes[t.dataset.durum!];
+      detay.classList.remove('degisti'); void detay.offsetWidth; detay.classList.add('degisti');
+      place();
+    };
+    teeth.forEach((t) => t.addEventListener('click', () => select(t)));
+    addEventListener('resize', place); place();
+  });
+</script>
