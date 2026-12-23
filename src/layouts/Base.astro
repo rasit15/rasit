@@ -67,10 +67,10 @@ const ogImg = abs(`/og/${og}-${lang}.jpg`);
     } else els.forEach((el) => el.classList.add('gorundu'));
     // Dil değiştirirken sayfadaki konum (#bölüm ve ?seçimler) korunur
     document.querySelectorAll<HTMLAnchorElement>('[data-dil-gecis]').forEach((a) => a.addEventListener('click', () => { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; }));
-    // 12 kolonlu ızgara katmanı: G tuşu veya ?grid=1
+    // 12 kolonlu ızgara katmanı (layer comp: grid_gorunur): Shift+G veya ?grid=1
     const g = document.querySelector('[data-izgara]');
     if (new URLSearchParams(location.search).has('grid')) g?.classList.add('acik');
-    document.addEventListener('keydown', (e) => { const t = e.target as HTMLElement; if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey && !t.closest('input,textarea,select,[contenteditable]')) g?.classList.toggle('acik'); });
+    document.addEventListener('keydown', (e) => { const t = e.target as HTMLElement; if (e.key === 'G' && e.shiftKey && !e.metaKey && !e.ctrlKey && !t.closest('input,textarea,select,[contenteditable]')) g?.classList.toggle('acik'); });
   </script>
 </body>
 </html>

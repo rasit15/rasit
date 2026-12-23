@@ -5,8 +5,8 @@ interface Props { lang: Lang; page: PageKey; variant?: 'pill' | 'satir' }
 const { lang, page, variant = 'pill' } = Astro.props;
 const o = other(lang), d = DICT[lang];
 ---
-<a class:list={['dil', `dil--${variant}`]} href={url(ROUTES[o][page])} hreflang={o} lang={o} data-dil-gecis aria-label={d.switchLabel}>
-  <Icon name="dunya" size={20} /><span>{variant === 'pill' ? d.otherShort : d.other}</span>
+<a class:list={['dil', `dil--${variant}`]} href={url(ROUTES[o][page])} hreflang={o} lang={o} data-dil-gecis>
+  <Icon name="dunya" size={20} /><span>{variant === 'pill' ? d.otherShort : d.other}</span><span class="gorunmez">, {d.switchLabel}</span>
 </a>
 <style>
   .dil { display: inline-flex; align-items: center; gap: 6px; min-height: var(--dokunma); min-width: var(--dokunma); justify-content: center; padding: 0 12px; border-radius: var(--r-12); font: var(--fw-semibold) var(--fs-ara)/1 var(--f-metin); text-decoration: none; color: var(--c-murekkep); transition: background-color var(--sure); }

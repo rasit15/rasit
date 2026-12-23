@@ -46,7 +46,7 @@ ul[role=list], ol[role=list] { list-style: none; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
-/* "grid_gorunur" layer comp karşılığı: G tuşu veya ?grid=1 */
+/* "grid_gorunur" layer comp karşılığı: Shift+G veya ?grid=1 */
 .izgara-katmani { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: none; }
 .izgara-katmani.acik { display: block; }
 .izgara-katmani div { height: 100%; }
