@@ -24,7 +24,7 @@ const zig = (up: boolean) => up ? '2,8 5,2 8,8 11,2 14,8' : '2,2 5,8 8,2 11,8 14
             <button type="button" class:list={['dis', `dis--${st(n)}`, n === 36 && 'secili']} aria-pressed={n === 36 ? 'true' : 'false'} aria-label={label(n)} data-dis={n} data-durum={st(n)}>
               <span class="dis__no kucuk" aria-hidden="true">{n}</span>
               <span class="dis__kron" aria-hidden="true">
-                {W[i] > 8.9 && <svg viewBox="0 0 16 10" class="dis__oluk"><polyline points={zig(!r)} /></svg>}
+                {W[i] > 8.9 && <svg viewBox="0 0 16 10" preserveAspectRatio="none" class="dis__oluk"><polyline points={zig(!r)} /></svg>}
                 {st(n) === 'tedavi' && <Icon name="onay" size={20} />}
               </span>
             </button>
@@ -56,8 +56,11 @@ const zig = (up: boolean) => up ? '2,8 5,2 8,8 11,2 14,8' : '2,2 5,8 8,2 11,8 14
   .dis__no { font-weight: 600; text-align: center; }
   .dis__kron { position: relative; height: 92px; background: var(--c-beyaz); color: var(--c-kobalt); display: grid; place-items: center; border-radius: 14px 14px 28px 28px; transition: transform var(--sure) var(--egri), box-shadow var(--sure), background-color var(--sure); }
   .alt-cene .dis__kron { border-radius: 28px 28px 14px 14px; }
-  .dis__oluk { position: absolute; left: 24%; width: 52%; height: 9px; fill: none; stroke: #B9C5FF; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .dis__oluk { position: absolute; left: 24%; width: 52%; height: 14px; overflow: visible; fill: none; stroke: #B9C5FF; stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
   .ust-cene .dis__oluk { bottom: 22px; } .alt-cene .dis__oluk { top: 22px; }
+  .dis__oluk polyline { vector-effect: non-scaling-stroke; }
+  .dis--tedavi .dis__kron svg:not(.dis__oluk) { translate: 0 -14px; }
+  .alt-cene .dis--tedavi .dis__kron svg:not(.dis__oluk) { translate: 0 14px; }
   .dis--tedavi .dis__kron { background: var(--c-kobalt-acik); }
   .dis--kontrol .dis__kron { background: var(--c-diseti); }
   .dis--kontrol .dis__oluk { stroke: var(--c-murekkep); }
