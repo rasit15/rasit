@@ -41,7 +41,7 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
         <ul data-hata-liste></ul>
       </div>
 
-      <fieldset class="grup" data-alan="tedavi">
+      <fieldset class="grup grup--tedavi" data-alan="tedavi">
         <legend class="h3">{f.treatment}</legend>
         <div class="secenek secenek--3">
           {(['tarama', 'agri', 'diger'] as const).map((k) => (
@@ -51,7 +51,7 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
         <p class="alan__hata kucuk" id="tedavi-hata" hidden><Icon name="uyari" size={16} />{f.errors.treatment}</p>
       </fieldset>
 
-      <fieldset class="grup">
+      <fieldset class="grup grup--hekim">
         <legend class="h3">{f.doctor}</legend>
         <div class="secenek secenek--hekim">
           {docs.map(([n, b], i) => (
@@ -220,6 +220,7 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
   .kvkk p { max-width: 560px; }
   :global(.masa-sms) { display: none; }
   .rf__btn { display: none; gap: 16px; }
+  .zaman, .kisisel, .onaylar, .rf__btn { order: 2; }
   .rf__hata { background: #FFF1EF; border: 2px solid var(--c-diseti); border-radius: var(--r-16); padding: 16px 20px; color: var(--c-murekkep); }
   .rf__hata p { display: flex; gap: 8px; align-items: center; color: #B3261E; }
   .rf__hata ul { margin: 8px 0 0; padding-left: 28px; }
@@ -251,6 +252,12 @@ const i18n = { slots: SLOTS, days: f.daysLong, month: f.monthName, tr: lang === 
   @media (max-width: 767px) {
     :global(.sayfa--randevu .sekme) { display: none; }
     .rb { padding-top: 8px; }
+    .rf__hata { order: -2; } .grup--hekim { order: -1; } .grup--tedavi { order: 1; }
+    .secenek--hekim { display: flex; overflow-x: auto; margin-inline: -24px; padding: 2px 24px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .secenek--hekim .hk { flex: 0 0 248px; scroll-snap-align: start; }
+    .secenek--3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .secenek--3 .radyo { padding: 0 10px; gap: 8px; }
+    .secenek--3 .radyo .ara { font-size: 14px; line-height: 18px; }
     .eylem-cubuk { display: grid; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 18px 24px calc(18px + env(safe-area-inset-bottom)); background: var(--c-beyaz); border-radius: var(--r-24) var(--r-24) 0 0; box-shadow: 0 -6px 28px rgba(18,22,58,.10); }
     .eylem-cubuk p { display: flex; justify-content: space-between; }
   }
