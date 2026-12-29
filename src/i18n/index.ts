@@ -11,9 +11,9 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (p: string) => BASE + p;
 export const route = (lang: Lang, key: PageKey, hash = '') => url(ROUTES[lang][key]) + hash;
 
-export const TEL = '+902120000000';
-export const TEL_GOR = '0212 000 00 00';
-export const EPOSTA = 'merhaba@mineklinik.example';
+export const TEL = '+905373891568';
+export const TEL_GOR = '0537 389 15 68';
+export const EPOSTA = 'rasitemreyildiz@gmail.com';
 
 const tr = {
   langName: 'Türkçe', other: 'English', otherShort: 'EN', switchLabel: 'Switch to English',
