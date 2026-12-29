@@ -2,7 +2,7 @@
 
 Grafik Animasyon 1 finalinde Photoshop'ta tasarlanan **Mine Akıllı Diş Kliniği** arayüzünün kodlanmış hâli. Kurgusal bir marka için hazırlanmış, Türkçe ve İngilizce, mobile first bir web sitesidir. Merkezinde 3D ağız taraması ve hastanın 32 dişini gösteren etkileşimli "diş kartı" var.
 
-**Canlı adres:** https://KULLANICI-ADINIZ.github.io/mine-dis-klinigi/ _(yayından sonra güncelleyin)_
+**Canlı adres:** https://rasit-plum.vercel.app/
 
 ## Sayfalar
 
@@ -69,8 +69,8 @@ Canlı adreste yeniden ölçüp tabloyu güncelleyin.
 Node.js 20 veya üstü gerekir.
 
 ```bash
-git clone https://github.com/KULLANICI-ADINIZ/mine-dis-klinigi.git
-cd mine-dis-klinigi
+git clone https://github.com/rasit15/rasit.git
+cd rasit
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # dist/ klasörüne statik site
